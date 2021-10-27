@@ -1,0 +1,150 @@
+/*
+ * Copyright © 2021 Sprint S.A.
+ * Contact: slawomir.kostrzewa@sprint.pl
+
+ */
+package pl.sprint.bot.dialer.model;
+
+/**
+ *
+ * @author Sławomir Kostrzewa
+ */
+public class CampaignModel {
+    
+    /*
+    
+    {
+        "botname": "test",
+        "channels": 10,
+        "description": "test",
+        "dnis": "123456789",
+        "endtime": "20:00",
+        "name": "test",
+        "startCampaign": "2021-10-18 09:00",
+        "starttime": "09:00",
+        "stopCampaign": "2022-10-18 09:00",
+        "strategyName": "default"
+      }
+    
+    */
+    
+    private String name;
+                
+    private String botname;
+    
+    
+    private String startCampaign;
+        
+    
+    private String stopCampaign;
+    
+    
+    private String starttime; 
+        
+    
+    private String endtime;
+    private int channels; 
+                  
+    private String dnis;
+        
+    private String description;
+    
+    private String strategyName;
+    
+    private boolean ignoreDnc; 
+
+    public boolean isIgnoreDnc() {
+        return ignoreDnc;
+    }
+    
+    public void setIgnoreDnc(boolean ignoreDnc) {
+        this.ignoreDnc = ignoreDnc;
+    }
+
+    public String getStrategyName() {
+        return strategyName;
+    }
+
+    public void setStrategyName(String strategyName) {
+        this.strategyName = strategyName;
+    }
+    
+    
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getBotname() {
+        return botname;
+    }
+
+    public void setBotname(String botname) {
+        this.botname = botname;
+    }
+
+    public String getStartCampaign() {
+        return startCampaign;
+    }
+
+    public void setStartCampaign(String startCampaign) {
+        this.startCampaign = startCampaign;
+    }
+
+    public String getStopCampaign() {
+        return stopCampaign;
+    }
+
+    public void setStopCampaign(String stopCampaign) {
+        this.stopCampaign = stopCampaign;
+    }
+
+    
+
+    public String getStarttime() {
+        return starttime;
+    }
+
+    public void setStarttime(String starttime) {
+        this.starttime = starttime;
+    }
+
+    public String getEndtime() {
+        return endtime;
+    }
+
+    public void setEndtime(String endtime) {
+        this.endtime = endtime;
+    }
+
+    public int getChannels() {
+        return channels;
+    }
+
+    public void setChannels(int channels) {
+        this.channels = channels;
+    }
+
+    public String getDnis() {
+        return dnis;
+    }
+
+    public void setDnis(String dnis) {
+        this.dnis = dnis;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+    
+    
+    
+}
