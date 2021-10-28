@@ -60,4 +60,19 @@ public class Tools {
             return StatusRecord.valueOf((String) in);
     }
     
+    public static String checkEndOfFolder(String sel)
+    {
+       if(!sel.endsWith("\\") && !sel.endsWith("/"))
+        {
+            String osname = System.getProperty("os.name"); 
+            
+            if(osname.equals("Linux"))
+                sel+="/";
+            else
+                sel+="\\";
+        } 
+       
+       return sel;
+    }
+    
 }

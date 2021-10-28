@@ -25,6 +25,7 @@ public class Config {
     public static String token; 
     public static String api; 
     public static String lastUser; 
+    public static String lastDirecotry = System.getProperty("user.dir");
     
     public static void configure()
     {
@@ -35,7 +36,7 @@ public class Config {
                 List<String> fileContent = new ArrayList<>(); 
                 fileContent.add("[APP]");
                 fileContent.add("API=https://192.168.254.159:8443");                
-                //fileContent.add("TOKEN=" + token);                                
+                fileContent.add("DIR=" + lastDirecotry);                                
                 fileContent.add("USER=" + lastUser);                                
                 _iniFile.createNewFile();
                 Files.write(Paths.get(iniFile), fileContent, StandardCharsets.UTF_8);
@@ -45,6 +46,7 @@ public class Config {
             token = (ini.getString("APP", "TOKEN", ""));
             api = (ini.getString("APP", "API", "https://192.168.254.159:8443"));                        
             lastUser = (ini.getString("APP", "USER", "admin"));                        
+            lastDirecotry = (ini.getString("APP", "DIR", System.getProperty("user.dir")));                        
                         
         } catch (Exception ex) {
             logger.error("initComponents Error : " + ex, ex);   
@@ -62,7 +64,7 @@ public class Config {
                 List<String> fileContent = new ArrayList<>(); 
                 fileContent.add("[APP]");
                 fileContent.add("API=" + api);                
-                //fileContent.add("TOKEN=" + token);              
+                fileContent.add("DIR=" + lastDirecotry);              
                 fileContent.add("USER=" + lastUser);              
                 Files.write(Paths.get(iniFile), fileContent, StandardCharsets.UTF_8);
             }

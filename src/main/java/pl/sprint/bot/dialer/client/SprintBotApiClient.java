@@ -24,8 +24,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pl.sprint.bot.dialer.model.Campaign;
 import pl.sprint.bot.dialer.model.CampaignModel;
+import pl.sprint.bot.dialer.model.ContactRecordModel;
 import pl.sprint.bot.dialer.model.RecordsCounts;
+import pl.sprint.bot.dialer.model.StatusRecord;
 import pl.sprint.bot.dialer.model.StrategiesModel;
+import pl.sprint.bot.dialer.model.UploadFileResponse;
+import pl.sprint.bot.dialer.model.CsvFile;
 
 /**
  *
@@ -125,6 +129,20 @@ public class SprintBotApiClient {
     }
     
     
+    public UploadFileResponse uploadCsvFile(CsvFile csvFile) throws IOException, Exception
+    {
+        
+        HttpsURLConnection connection = connection(Config.api + "/dialer/upload", "POST", csvFile);
+        InputStream responseStream = connection.getInputStream();
+        ObjectMapper mapper = new ObjectMapper();
+        
+        UploadFileResponse result = mapper.readValue(responseStream, UploadFileResponse.class);                                      
+        connection.disconnect();
+        
+        return result;
+        
+    }
+    
     public boolean addStrategy(StrategiesModel model) throws IOException, Exception
     {       
         HttpsURLConnection connection = connection(Config.api + "/dialer/strategy", "POST", model);
@@ -165,6 +183,32 @@ public class SprintBotApiClient {
         ObjectMapper mapper = new ObjectMapper();
         
         Campaign[] result = mapper.readValue(responseStream, Campaign[].class);                                      
+        connection.disconnect();
+        
+        return Arrays.asList(result);
+    }
+    
+    
+    public List<ContactRecordModel> getRecordsByCampaignId(long id) throws IOException, Exception
+    {                
+                                
+        HttpsURLConnection connection = connection(Config.api + "/dialer/record/campaign/" + id, "GET", null);
+        InputStream responseStream = connection.getInputStream();
+        ObjectMapper mapper = new ObjectMapper();
+        
+        ContactRecordModel[] result = mapper.readValue(responseStream, ContactRecordModel[].class);                                      
+        connection.disconnect();
+        
+        return Arrays.asList(result);
+    }
+    public List<ContactRecordModel> getRecordsByCampaignIdAndStatus(long id, StatusRecord status) throws IOException, Exception
+    {                
+                                
+        HttpsURLConnection connection = connection(Config.api + "/dialer/record/campaign/" + id + "/" + status, "GET", null);
+        InputStream responseStream = connection.getInputStream();
+        ObjectMapper mapper = new ObjectMapper();
+        
+        ContactRecordModel[] result = mapper.readValue(responseStream, ContactRecordModel[].class);                                      
         connection.disconnect();
         
         return Arrays.asList(result);
