@@ -32,7 +32,9 @@ public class Login extends JFrame {
         Config.configure();
         this.getRootPane().setDefaultButton(jButtonLogin);
         this.jTextApi.setText(Config.api);
-        this.jTextUsername.setText(Config.lastUser);
+        
+        if(Config.lastUser!= null && !Config.lastUser.equals("null"))
+            this.jTextUsername.setText(Config.lastUser);
         
         this.addWindowListener( new WindowAdapter() {
             public void windowOpened( WindowEvent e ){
@@ -78,8 +80,6 @@ public class Login extends JFrame {
         jLabel1.setText("Username:");
 
         jLabel2.setText("Password:");
-
-        jPassword.setText("Sprint01");
 
         jButtonLogin.setText("Login");
         jButtonLogin.addActionListener(new java.awt.event.ActionListener() {

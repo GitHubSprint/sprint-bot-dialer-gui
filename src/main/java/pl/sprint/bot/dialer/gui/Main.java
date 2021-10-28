@@ -7,19 +7,16 @@ package pl.sprint.bot.dialer.gui;
 
 
 import java.awt.Color;
-import java.awt.Desktop;
 import java.awt.Point;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
-import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
-import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
@@ -388,6 +385,7 @@ public class Main extends javax.swing.JFrame {
             logger.error("setSelectedCampaignForRecords getRecordsByCampaignId Error : " + ex, ex); 
         }
         
+        selectedFilter = 0;
         updateRecordsTable(records);
         
     }
@@ -400,6 +398,20 @@ public class Main extends javax.swing.JFrame {
             records = apiClient.getRecordsByCampaignIdAndStatus(c.getId(), status);
         } catch (Exception ex) {
             logger.error("setSelectedCampaignForRecords getRecordsByCampaignId Error : " + ex, ex); 
+        }
+        
+        updateRecordsTable(records);
+        
+    }
+    private void getRecordsByCampaignId()
+    {
+        Campaign c = campaigns.get(selectedCampaignIdxRec);
+                
+        List<ContactRecordModel> records = new ArrayList<>(); 
+        try {
+            records = apiClient.getRecordsByCampaignId(c.getId());
+        } catch (Exception ex) {
+            logger.error("getRecordsByCampaignId Error : " + ex, ex); 
         }
         
         updateRecordsTable(records);
@@ -1369,7 +1381,7 @@ public class Main extends javax.swing.JFrame {
         switch(selectedFilter)
         {
             case 0:
-                setSelectedCampaignForRecords(selectedCampaignIdxRec);
+                getRecordsByCampaignId();
                 break;
             case 1:
                 getRecordsByCampaignIdAndStatus(StatusRecord.ACTIVE); 
