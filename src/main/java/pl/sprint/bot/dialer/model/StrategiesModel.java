@@ -16,7 +16,7 @@ public class StrategiesModel {
     private String name; 
     private StrategyModel strategy_UNKNOWN; 
     private StrategyModel strategy_NEW; 
-    private StrategyModel strategy_ANSWER; 
+    
     private StrategyModel strategy_BUSY; 
     private StrategyModel strategy_NO_ANSWER; 
     private StrategyModel strategy_FAX; 
@@ -58,13 +58,7 @@ public class StrategiesModel {
         this.strategy_NEW = strategy_NEW;
     }
 
-    public StrategyModel getStrategy_ANSWER() {
-        return strategy_ANSWER;
-    }
-
-    public void setStrategy_ANSWER(StrategyModel strategy_ANSWER) {
-        this.strategy_ANSWER = strategy_ANSWER;
-    }
+    
 
     public StrategyModel getStrategy_BUSY() {
         return strategy_BUSY;

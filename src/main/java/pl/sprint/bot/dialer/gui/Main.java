@@ -65,7 +65,7 @@ public class Main extends javax.swing.JFrame {
     private int selectedCampaignIdx = -1;
     private int selectedStrategyIdx = -1;
     private int selectedCampaignIdxRec = 0;
-    private int selectedFilter = 0;
+    private int selectedFilter = 3;
     private Timer timer;
     private Border defaultTableBorder;
     /**
@@ -213,13 +213,7 @@ public class Main extends javax.swing.JFrame {
                 s.getStrategy_NEW().getInteraction(),
                 s.getStrategy_NEW().getRecordStatus(),
             });
-            dtm.addRow(new Object[] 
-            {
-                "ANSWER", 
-                s.getStrategy_ANSWER().getIterance(),
-                s.getStrategy_ANSWER().getInteraction(),
-                s.getStrategy_ANSWER().getRecordStatus(),
-            });
+            
             dtm.addRow(new Object[] 
             {
                 "BUSY", 
@@ -265,6 +259,7 @@ public class Main extends javax.swing.JFrame {
             
             
             
+            
             this.jTableStrategy.setModel(dtm);
             
         } catch (Exception ex) {
@@ -306,7 +301,7 @@ public class Main extends javax.swing.JFrame {
         dtmRO.addRow(new Object[] {"ALL RECORDS", cnts.getCntAll()});
         dtmRO.addRow(new Object[] {"ACTIVE RECORDS", cnts.getCntActive()});
         dtmRO.addRow(new Object[] {"CLOSED RECORDS", cnts.getCntClosed()});
-        dtmRO.addRow(new Object[] {"", ""});
+        dtmRO.addRow(new Object[] {"WAITING RECORDS", cnts.getCntWaiting()});
         
        
         this.jTableCampaignReadOnly.setModel(dtmRO);
@@ -385,7 +380,7 @@ public class Main extends javax.swing.JFrame {
             logger.error("setSelectedCampaignForRecords getRecordsByCampaignId Error : " + ex, ex); 
         }
         
-        selectedFilter = 0;
+        selectedFilter = 3;
         updateRecordsTable(records);
         
     }
@@ -580,6 +575,7 @@ public class Main extends javax.swing.JFrame {
         jTextFilter = new javax.swing.JTextField();
         jButtonUpload = new javax.swing.JButton();
         jButtonRefreshRecords = new javax.swing.JButton();
+        jButtonWaitingRecords = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("SprintBot Dialer client");
@@ -851,7 +847,7 @@ public class Main extends javax.swing.JFrame {
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel6Layout.createSequentialGroup()
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jScrollPane4, javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane4)
                     .addGroup(jPanel6Layout.createSequentialGroup()
                         .addComponent(jScrollPane5, javax.swing.GroupLayout.PREFERRED_SIZE, 173, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -941,6 +937,13 @@ public class Main extends javax.swing.JFrame {
             }
         });
 
+        jButtonWaitingRecords.setText("WAITING");
+        jButtonWaitingRecords.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButtonWaitingRecordsActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
         jPanel7.setLayout(jPanel7Layout);
         jPanel7Layout.setHorizontalGroup(
@@ -952,17 +955,19 @@ public class Main extends javax.swing.JFrame {
                     .addComponent(jScrollPane6))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane7, javax.swing.GroupLayout.DEFAULT_SIZE, 750, Short.MAX_VALUE)
+                    .addComponent(jScrollPane7)
                     .addGroup(jPanel7Layout.createSequentialGroup()
                         .addComponent(jButtonAllRecords, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jButtonActive, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jButtonClosedRecords, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jButtonWaitingRecords, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jButtonRefreshRecords, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jTextFilter)))
+                        .addComponent(jTextFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 221, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap())
         );
         jPanel7Layout.setVerticalGroup(
@@ -978,7 +983,8 @@ public class Main extends javax.swing.JFrame {
                     .addComponent(jButtonClosedRecords)
                     .addComponent(jTextFilter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jButtonUpload)
-                    .addComponent(jButtonRefreshRecords))
+                    .addComponent(jButtonRefreshRecords)
+                    .addComponent(jButtonWaitingRecords))
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
@@ -986,7 +992,7 @@ public class Main extends javax.swing.JFrame {
         jPanel4.setLayout(jPanel4Layout);
         jPanel4Layout.setHorizontalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jPanel7, javax.swing.GroupLayout.PREFERRED_SIZE, 927, Short.MAX_VALUE)
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -1253,46 +1259,41 @@ public class Main extends javax.swing.JFrame {
                 Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(1, 3)));        
         model.setStrategy_NEW(strategy_NEW);
         
-        StrategyModel strategy_ANSWER = new StrategyModel(
+        
+        StrategyModel strategy_BUSY = new StrategyModel(
                 Tools.castObjToInt(jTableStrategy.getModel().getValueAt(2, 1)),
                 Tools.castObjToInt(jTableStrategy.getModel().getValueAt(2, 2)), 
                 Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(2, 3)));        
-        model.setStrategy_ANSWER(strategy_ANSWER);
-        
-        StrategyModel strategy_BUSY = new StrategyModel(
-                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(3, 1)),
-                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(3, 2)), 
-                Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(3, 3)));        
         model.setStrategy_BUSY(strategy_BUSY);
         
         StrategyModel strategy_NO_ANSWER = new StrategyModel(
-                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(4, 1)),
-                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(4, 2)), 
-                Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(4, 3)));        
+                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(3, 1)),
+                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(3, 2)), 
+                Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(3, 3)));        
         model.setStrategy_NO_ANSWER(strategy_NO_ANSWER);
         
         StrategyModel strategy_FAX = new StrategyModel(
-                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(5, 1)),
-                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(5, 2)), 
-                Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(5, 3)));        
+                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(4, 1)),
+                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(4, 2)), 
+                Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(4, 3)));        
         model.setStrategy_FAX(strategy_FAX);
         
         StrategyModel strategy_VOICEMAIL = new StrategyModel(
-                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(6, 1)),
-                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(6, 2)), 
-                Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(6, 3)));        
+                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(5, 1)),
+                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(5, 2)), 
+                Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(5, 3)));        
         model.setStrategy_VOICEMAIL(strategy_VOICEMAIL);
         
         StrategyModel strategy_ERROR = new StrategyModel(
-                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(7, 1)),
-                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(7, 2)), 
-                Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(7, 3)));        
+                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(6, 1)),
+                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(6, 2)), 
+                Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(6, 3)));        
         model.setStrategy_ERROR(strategy_ERROR);
         
         StrategyModel strategy_DNC = new StrategyModel(
-                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(8, 1)),
-                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(8, 2)), 
-                Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(8, 3)));        
+                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(7, 1)),
+                Tools.castObjToInt(jTableStrategy.getModel().getValueAt(7, 2)), 
+                Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(7, 3)));        
         model.setStrategy_DNC(strategy_DNC);
         
         try { 
@@ -1349,7 +1350,7 @@ public class Main extends javax.swing.JFrame {
 
     private void jButtonAllRecordsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonAllRecordsActionPerformed
         setSelectedCampaignForRecords(selectedCampaignIdxRec);
-        selectedFilter = 0;
+        selectedFilter = 3;
         String query = jTextFilter.getText();
         if(!Tools.isEmpty(query))
             filter(query);
@@ -1357,15 +1358,15 @@ public class Main extends javax.swing.JFrame {
 
     private void jButtonActiveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonActiveActionPerformed
         getRecordsByCampaignIdAndStatus(StatusRecord.ACTIVE); 
-        selectedFilter = 1;
+        selectedFilter = StatusRecord.ACTIVE.getValue();
         String query = jTextFilter.getText();
         if(!Tools.isEmpty(query))
             filter(query);
     }//GEN-LAST:event_jButtonActiveActionPerformed
 
     private void jButtonClosedRecordsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonClosedRecordsActionPerformed
-        getRecordsByCampaignIdAndStatus(StatusRecord.CLOSED); 
-        selectedFilter = 2;
+        getRecordsByCampaignIdAndStatus(StatusRecord.CLOSE); 
+        selectedFilter = StatusRecord.CLOSE.getValue();
         String query = jTextFilter.getText();
         if(!Tools.isEmpty(query))
             filter(query);
@@ -1381,13 +1382,16 @@ public class Main extends javax.swing.JFrame {
         switch(selectedFilter)
         {
             case 0:
-                getRecordsByCampaignId();
+                getRecordsByCampaignIdAndStatus(StatusRecord.ACTIVE);
                 break;
             case 1:
-                getRecordsByCampaignIdAndStatus(StatusRecord.ACTIVE); 
+                getRecordsByCampaignIdAndStatus(StatusRecord.WAIT); 
                 break;
             case 2:
-                getRecordsByCampaignIdAndStatus(StatusRecord.CLOSED); 
+                getRecordsByCampaignIdAndStatus(StatusRecord.CLOSE); 
+                break;
+            case 3:
+                getRecordsByCampaignId(); 
                 break;
         }
         String query = jTextFilter.getText();
@@ -1475,6 +1479,14 @@ public class Main extends javax.swing.JFrame {
         Config.saveConfigFile();
     }//GEN-LAST:event_jButtonUploadActionPerformed
 
+    private void jButtonWaitingRecordsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonWaitingRecordsActionPerformed
+        getRecordsByCampaignIdAndStatus(StatusRecord.WAIT); 
+        selectedFilter = StatusRecord.WAIT.getValue();
+        String query = jTextFilter.getText();
+        if(!Tools.isEmpty(query))
+            filter(query);
+    }//GEN-LAST:event_jButtonWaitingRecordsActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -1527,6 +1539,7 @@ public class Main extends javax.swing.JFrame {
     private javax.swing.JButton jButtonUpdateStrategy;
     private javax.swing.JButton jButtonUpdateStrategy1;
     private javax.swing.JButton jButtonUpload;
+    private javax.swing.JButton jButtonWaitingRecords;
     private javax.swing.JList<String> jListCampaigns;
     private javax.swing.JList<String> jListCampaignsRec;
     private javax.swing.JList<String> jListStrategies;

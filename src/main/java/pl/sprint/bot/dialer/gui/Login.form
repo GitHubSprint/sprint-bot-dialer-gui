@@ -125,6 +125,9 @@
           </Properties>
         </Component>
         <Component class="javax.swing.JPasswordField" name="jPassword">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Sprint01"/>
+          </Properties>
         </Component>
         <Component class="javax.swing.JButton" name="jButtonLogin">
           <Properties>

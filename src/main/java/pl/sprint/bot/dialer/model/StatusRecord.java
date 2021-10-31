@@ -11,8 +11,10 @@ package pl.sprint.bot.dialer.model;
  */
 public enum StatusRecord {
     
-    ACTIVE(1),    
-    CLOSED(2);
+    
+    ACTIVE(0),
+    WAIT(1),    
+    CLOSE(2);
     
     private final int value;
 

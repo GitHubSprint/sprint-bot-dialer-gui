@@ -81,6 +81,8 @@ public class Login extends JFrame {
 
         jLabel2.setText("Password:");
 
+        jPassword.setText("Sprint01");
+
         jButtonLogin.setText("Login");
         jButtonLogin.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
