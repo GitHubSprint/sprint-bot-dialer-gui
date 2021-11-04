@@ -6,9 +6,6 @@
 package pl.sprint.bot.dialer.model;
 
 
-import java.sql.Timestamp;
-
-
 /**
  *
  * @author Sławomir Kostrzewa
@@ -58,6 +55,18 @@ public class Campaign
     private String stopTimestamp;
         
     private String strategyName; 
+    
+    private String generalTransferNo; 
+
+    public String getGeneralTransferNo() {
+        return generalTransferNo;
+    }
+
+    public void setGeneralTransferNo(String generalTransferNo) {
+        this.generalTransferNo = generalTransferNo;
+    }
+    
+    
 
     public Long getId() {
         return id;

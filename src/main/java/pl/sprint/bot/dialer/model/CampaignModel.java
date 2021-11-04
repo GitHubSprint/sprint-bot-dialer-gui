@@ -52,6 +52,18 @@ public class CampaignModel {
     private String strategyName;
     
     private boolean ignoreDnc; 
+    
+    private String generalTransferNo; 
+
+    public String getGeneralTransferNo() {
+        return generalTransferNo;
+    }
+
+    public void setGeneralTransferNo(String generalTransferNo) {
+        this.generalTransferNo = generalTransferNo;
+    }
+    
+    
 
     public boolean isIgnoreDnc() {
         return ignoreDnc;
