@@ -26,6 +26,7 @@ public class Config {
     public static String api; 
     public static String lastUser; 
     public static String lastDirecotry = System.getProperty("user.dir");
+    public static String password;
     
     public static void configure()
     {
@@ -38,6 +39,7 @@ public class Config {
                 fileContent.add("API=https://192.168.254.159:8443");                
                 fileContent.add("DIR=" + lastDirecotry);                                
                 fileContent.add("USER=" + lastUser);                                
+                fileContent.add("PASS=" + password);                                
                 _iniFile.createNewFile();
                 Files.write(Paths.get(iniFile), fileContent, StandardCharsets.UTF_8);
             }
@@ -46,6 +48,7 @@ public class Config {
             token = (ini.getString("APP", "TOKEN", ""));
             api = (ini.getString("APP", "API", "https://192.168.254.159:8443"));                        
             lastUser = (ini.getString("APP", "USER", "admin"));                        
+            password = (ini.getString("APP", "PASS", ""));                        
             lastDirecotry = (ini.getString("APP", "DIR", System.getProperty("user.dir")));                        
                         
         } catch (Exception ex) {
@@ -65,7 +68,8 @@ public class Config {
                 fileContent.add("[APP]");
                 fileContent.add("API=" + api);                
                 fileContent.add("DIR=" + lastDirecotry);              
-                fileContent.add("USER=" + lastUser);              
+                fileContent.add("USER=" + lastUser);     
+                fileContent.add("PASS=" + password); 
                 Files.write(Paths.get(iniFile), fileContent, StandardCharsets.UTF_8);
             }
                         

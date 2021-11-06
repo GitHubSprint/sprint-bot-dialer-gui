@@ -36,7 +36,7 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 import org.slf4j.LoggerFactory;
-import pl.sprint.bot.dialer.client.Base64FileCoder;
+import pl.sprint.bot.dialer.client.Base64Coder;
 import pl.sprint.bot.dialer.client.Config;
 import pl.sprint.bot.dialer.client.SprintBotApiClient;
 import pl.sprint.bot.dialer.client.Tools;
@@ -1460,7 +1460,7 @@ public class Main extends javax.swing.JFrame {
         try {
             CsvFile csvFile = new CsvFile(); 
             
-            String body = Base64FileCoder.encoder(f.getSelectedFile().toPath().toString());
+            String body = Base64Coder.encoder(f.getSelectedFile().toPath().toString());
             
             csvFile.setFileName(f.getSelectedFile().getName());                                                
             csvFile.setBody(body);

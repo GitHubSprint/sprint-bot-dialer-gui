@@ -15,6 +15,7 @@ import pl.sprint.bot.dialer.model.StatusRecord;
  * @author Sławomir Kostrzewa
  */
 public class Tools {
+    private final static String SALT = "NTQ1NGFzZGFzVVVVVWFvc2hkYXNoZHBwdXkqKioqKioqNTY1NjU287Nk5lRUYmtrYWpzZGJUb01vv2VPS0tPTmllVGFrOTk4NjctMTIzMTIzMTEyMzAzLTU5Mi0tNjY1Ng=="; 
     
     public static boolean isEmpty(String s)
     {
@@ -73,6 +74,28 @@ public class Tools {
         } 
        
        return sel;
+    }
+    
+    
+    public static String passwDecoder(String passwd)
+    {
+        String reversedSalt = new StringBuilder(String.valueOf(SALT)).reverse().toString();
+        String decoded = Base64Coder.strdecoder(passwd)
+                .replace(Base64Coder.strencoder(SALT), "")
+                .replace(Base64Coder.strencoder(reversedSalt), "");
+        
+        decoded = new StringBuilder(decoded).reverse().toString();
+                
+        return decoded; 
+    }
+    
+    public static String passwdEncoder(char[] passwd)
+    {
+        String encoded =new StringBuilder(String.valueOf(passwd)).reverse().toString();//  String.valueOf(passwd);  
+        String reversedSalt = new StringBuilder(String.valueOf(SALT)).reverse().toString();
+        
+        encoded = Base64Coder.strencoder(Base64Coder.strencoder(SALT) + encoded + Base64Coder.strencoder(reversedSalt));
+        return encoded;
     }
     
 }

@@ -9,6 +9,8 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import pl.sprint.bot.dialer.client.Base64Coder;
+import pl.sprint.bot.dialer.client.Tools;
 
 /**
  *
@@ -17,6 +19,7 @@ import org.slf4j.LoggerFactory;
 public class Login extends JFrame {
     private final static Logger logger = LoggerFactory.getLogger(Login.class); 
     private ClassLoader classloader = Thread.currentThread().getContextClassLoader();
+    
     
     /**
      * Creates new form Main
@@ -34,7 +37,16 @@ public class Login extends JFrame {
         this.jTextApi.setText(Config.api);
         
         if(Config.lastUser!= null && !Config.lastUser.equals("null"))
-            this.jTextUsername.setText(Config.lastUser);
+        {
+            this.jTextUsername.setText(Base64Coder.strdecoder(Config.lastUser));
+            if(Config.password != null && Config.password.length() > 0)
+            {
+                jCheckBoxRemember.setSelected(true);
+                jPassword.setText(Tools.passwDecoder(Config.password));                        
+            }
+            else
+                jCheckBoxRemember.setSelected(false);  
+        }
         
         this.addWindowListener( new WindowAdapter() {
             public void windowOpened( WindowEvent e ){
@@ -43,14 +55,9 @@ public class Login extends JFrame {
         }); 
         
         
-      
+                
         
-    }
-    
-      
-    
-    
-    
+    }                      
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -69,6 +76,7 @@ public class Login extends JFrame {
         jButtonLogin = new javax.swing.JButton();
         jLabel3 = new javax.swing.JLabel();
         jTextApi = new javax.swing.JTextField();
+        jCheckBoxRemember = new javax.swing.JCheckBox();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Please login first");
@@ -81,8 +89,6 @@ public class Login extends JFrame {
 
         jLabel2.setText("Password:");
 
-        jPassword.setText("Sprint01");
-
         jButtonLogin.setText("Login");
         jButtonLogin.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -91,6 +97,8 @@ public class Login extends JFrame {
         });
 
         jLabel3.setText("API URL:");
+
+        jCheckBoxRemember.setText("Remember");
 
         javax.swing.GroupLayout jLoginPanelLayout = new javax.swing.GroupLayout(jLoginPanel);
         jLoginPanel.setLayout(jLoginPanelLayout);
@@ -111,10 +119,12 @@ public class Login extends JFrame {
                             .addGroup(jLoginPanelLayout.createSequentialGroup()
                                 .addComponent(jLabel1)
                                 .addGap(9, 9, 9)))
-                        .addGroup(jLoginPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jButtonLogin, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jTextUsername, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jPassword, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                        .addGroup(jLoginPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jCheckBoxRemember)
+                            .addGroup(jLoginPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(jButtonLogin, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jTextUsername, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jPassword, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)))))
                 .addContainerGap(45, Short.MAX_VALUE))
         );
         jLoginPanelLayout.setVerticalGroup(
@@ -134,7 +144,8 @@ public class Login extends JFrame {
                     .addComponent(jPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jButtonLogin)
-                .addGap(26, 26, 26))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jCheckBoxRemember))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -161,6 +172,7 @@ public class Login extends JFrame {
         SprintBotApiClient client = new SprintBotApiClient(); 
         
         
+        
         if(jTextUsername.getText().length() == 0 || jPassword.getPassword().length == 0)
             return;
         
@@ -176,7 +188,13 @@ public class Login extends JFrame {
         else
         {
             Config.token = token; 
-            Config.lastUser = jTextUsername.getText(); 
+            Config.lastUser = Base64Coder.strencoder(jTextUsername.getText()); 
+            
+            if(jCheckBoxRemember.isSelected())
+                Config.password = Tools.passwdEncoder(jPassword.getPassword());
+            else
+                Config.password = "";
+            
             Config.saveConfigFile();
             Main m = new Main(); 
             m.setVisible(true);
@@ -222,6 +240,7 @@ public class Login extends JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButtonLogin;
+    private javax.swing.JCheckBox jCheckBoxRemember;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

@@ -10,7 +10,7 @@ import java.util.Base64;
  * Base64 Encoder Class
  * @author Sławomir Kostrzewa
  */
-public class Base64FileCoder {
+public class Base64Coder {
     
     /**
      * Gets Base64 String from audiofile.
@@ -37,6 +37,10 @@ public class Base64FileCoder {
         }
 	return base64file;
     }  
+    public static String strencoder(String input) 
+    {	
+	return Base64.getEncoder().encodeToString(input.getBytes()); 
+    }  
     
     /**
      * Decode Base64
@@ -46,5 +50,9 @@ public class Base64FileCoder {
     public static byte[] decoder(String stringValueBase64Encoded)
     {
         return Base64.getDecoder().decode(stringValueBase64Encoded);
+    }
+    public static String strdecoder(String stringValueBase64Encoded)
+    {
+        return new String(Base64.getDecoder().decode(stringValueBase64Encoded));
     }
 }
