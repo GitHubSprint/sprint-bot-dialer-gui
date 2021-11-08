@@ -155,7 +155,8 @@ public class Main extends javax.swing.JFrame {
               if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("RECORD"))
               {
                   //msgBox(sourceTabbedPane.getTitleAt(index));
-                  setSelectedCampaignForRecords(selectedCampaignIdxRec);
+                  if(!campaigns.isEmpty())
+                    setSelectedCampaignForRecords(selectedCampaignIdxRec);
               }
               else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("PhoneInfo"))
               {
@@ -221,7 +222,7 @@ public class Main extends javax.swing.JFrame {
                 }
             };
             
-            String[] columnNames = new String[] {"NAME", "ITERANCE", "INTERACTION", "RECORDSTATUS"};
+            String[] columnNames = new String[] {"NAME", "COUNT", "INTERVAL", "RECORDSTATUS"};
             dtm.setColumnIdentifiers(columnNames);
             dtm.addRow(new Object[] 
             {
