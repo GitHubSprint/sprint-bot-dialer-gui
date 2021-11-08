@@ -22,6 +22,7 @@ import javax.net.ssl.X509TrustManager;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import pl.sprint.bot.dialer.model.Billing;
 import pl.sprint.bot.dialer.model.Campaign;
 import pl.sprint.bot.dialer.model.CampaignModel;
 import pl.sprint.bot.dialer.model.ContactRecordModel;
@@ -30,6 +31,7 @@ import pl.sprint.bot.dialer.model.StatusRecord;
 import pl.sprint.bot.dialer.model.StrategiesModel;
 import pl.sprint.bot.dialer.model.UploadFileResponse;
 import pl.sprint.bot.dialer.model.CsvFile;
+import pl.sprint.bot.dialer.model.PhoneInfo;
 
 /**
  *
@@ -214,6 +216,32 @@ public class SprintBotApiClient {
         return Arrays.asList(result);
     }
     
+    
+    public List<PhoneInfo> getAllPhoneInfos() throws IOException, Exception
+    {                
+                                
+        HttpsURLConnection connection = connection(Config.api + "/dialer/phoneinfo", "GET", null);
+        InputStream responseStream = connection.getInputStream();
+        ObjectMapper mapper = new ObjectMapper();
+        
+        PhoneInfo[] result = mapper.readValue(responseStream, PhoneInfo[].class);                                      
+        connection.disconnect();
+        
+        return Arrays.asList(result);
+    }
+    public List<Billing> getAllBillings() throws IOException, Exception
+    {                
+                                
+        HttpsURLConnection connection = connection(Config.api + "/dialer/billing", "GET", null);
+        InputStream responseStream = connection.getInputStream();
+        ObjectMapper mapper = new ObjectMapper();
+        
+        Billing[] result = mapper.readValue(responseStream, Billing[].class);                                      
+        connection.disconnect();
+        
+        return Arrays.asList(result);
+    }
+    
     public List<String> getAllStrategyNames() throws IOException, Exception
     {                
                                 
@@ -238,6 +266,7 @@ public class SprintBotApiClient {
         
         return result;
     }
+   
     
     
     public RecordsCounts getCampaignCounts(long id) throws IOException, Exception
