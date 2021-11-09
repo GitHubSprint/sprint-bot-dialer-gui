@@ -11,6 +11,7 @@ import java.awt.Point;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +40,7 @@ import org.slf4j.LoggerFactory;
 import pl.sprint.bot.dialer.client.Base64Coder;
 import pl.sprint.bot.dialer.client.Config;
 import pl.sprint.bot.dialer.client.SprintBotApiClient;
+import pl.sprint.bot.dialer.client.TokenExpiredException;
 import pl.sprint.bot.dialer.client.Tools;
 import pl.sprint.bot.dialer.model.Billing;
 import pl.sprint.bot.dialer.model.Campaign;
@@ -153,9 +155,14 @@ public class Main extends javax.swing.JFrame {
               int index = sourceTabbedPane.getSelectedIndex();
               //System.out.println("Tab changed to: " + sourceTabbedPane.getTitleAt(index));
               
-              if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("RECORD"))
+              if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Record"))
               {
-                  //msgBox(sourceTabbedPane.getTitleAt(index));
+                  try {                      
+                      campaigns = apiClient.getCampaigns();
+                  } catch (Exception ex) {
+                      logger.error("changeListener getCampaigns Error : " + ex, ex);
+                  }
+                  
                   if(!campaigns.isEmpty())
                     setSelectedCampaignForRecords(selectedCampaignIdxRec);
               }
@@ -374,7 +381,7 @@ public class Main extends javax.swing.JFrame {
         dtmEdit.addRow(new Object[] {"START TIME", c.getStarttime()});
         dtmEdit.addRow(new Object[] {"STOP TIME", c.getEndtime()});
         dtmEdit.addRow(new Object[] {"CHANNELS", c.getChannels()});
-        dtmEdit.addRow(new Object[] {"DNIS", c.getDnis()});
+        dtmEdit.addRow(new Object[] {"BOT PHONE", c.getDnis()});
         dtmEdit.addRow(new Object[] {"IGNORE DNC", c.isIgnoreDNC()});        
         dtmEdit.addRow(new Object[] {"DESCRIPTION", c.getDescription()});
         dtmEdit.addRow(new Object[] {"STRATEGY", c.getStrategyName()});
@@ -622,8 +629,17 @@ public class Main extends javax.swing.JFrame {
             }
             
             setSelectedCampaign(idx);
+        
+        } catch (TokenExpiredException tex)
+        {
+            logger.error("setCampaigns Error : " + tex, tex);
+                       
+            Config.token = apiClient.serverLogin(
+                    Base64Coder.strdecoder(Config.lastUser)
+                    ,Tools.passwDecoder(Config.password));                         
             
-        } catch (Exception ex) {
+        } 
+        catch (Exception ex) {
             logger.error("setCampaigns Error : " + ex, ex); 
             JOptionPane.showMessageDialog(this, "Problem with getting Campaigns error: " + ex.getMessage());
         }
@@ -1599,7 +1615,38 @@ public class Main extends javax.swing.JFrame {
             if(result == JOptionPane.YES_OPTION)
             {
                 try {
-                    apiClient.stopCampaign(campaign.getId());
+                    String filename = apiClient.stopCampaign(campaign.getId());
+                                                                                                                        
+                    if(filename != null)
+                    {
+                        byte[] bytes  = apiClient.getFinishedCampaignFile(filename);                    
+                    
+                        logger.info("jButtonStopStartActionPerformed stopCampaign filename: " + filename);
+                        
+                        
+                        JFileChooser fileChooser = new JFileChooser();
+                        File ff = new File(Config.lastDirecotry); 
+                        
+                        
+                        fileChooser.setDialogTitle("Specify a file to save");                           
+                        fileChooser.setCurrentDirectory(ff);
+                        fileChooser.setSelectedFile( new File(filename)); // added this line
+                        FileNameExtensionFilter filter = new FileNameExtensionFilter("CSV File", "csv");
+                        fileChooser.setFileFilter(filter);                        
+                        int userSelection = fileChooser.showSaveDialog(this);
+ 
+                        if (userSelection == JFileChooser.APPROVE_OPTION) {
+                            //File fileToSave = fileChooser.getSelectedFile();
+                            //System.out.println("Save as file: " + fileToSave.getAbsolutePath());
+                            File outputFile = fileChooser.getSelectedFile();
+                            try (FileOutputStream outputStream = new FileOutputStream(outputFile)) {                                                                            
+                                outputStream.write(bytes);
+                            }
+                        }
+                        
+                        
+                    }
+                    
 
                 } catch (Exception ex) {
                     logger.error("jButtonStopStartActionPerformed Error : " + ex, ex);

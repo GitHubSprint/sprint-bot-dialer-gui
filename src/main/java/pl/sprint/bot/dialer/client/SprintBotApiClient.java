@@ -1,6 +1,7 @@
 package pl.sprint.bot.dialer.client;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -112,14 +113,41 @@ public class SprintBotApiClient {
             return true;         
         return false;        
     }
-    public boolean stopCampaign(long id) throws IOException, Exception
+    public String stopCampaign(long id) throws IOException, Exception
     {       
         HttpsURLConnection connection = connection(Config.api + "/dialer/campaign/stop/" + id, "POST", null);
         int status = connection.getResponseCode();
-        connection.disconnect();
+       
+        String ret = ""; 
         if(status == 200)
-            return true;         
-        return false;        
+        {
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
+                ret = in.readLine();
+            }
+        }
+        connection.disconnect();        
+        return ret;       
+    }
+    public byte[] getFinishedCampaignFile(String fileName) throws IOException, Exception
+    {
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        HttpsURLConnection connection = connection(Config.api + "/dialer/campaign/" + fileName, "GET", null, "*");
+        int status = connection.getResponseCode();  
+        
+        logger.info("getFinishedCampaignFile fileName: " + fileName + " status: " + status);
+        
+        if(status == 200)
+        {                        
+            byte[] chunk = new byte[4096];
+            int bytesRead;
+            InputStream stream = connection.getInputStream(); 
+
+            while ((bytesRead = stream.read(chunk)) > 0) {
+                outputStream.write(chunk, 0, bytesRead);
+            }            
+        }            
+        connection.disconnect();
+        return outputStream.toByteArray();
     }
     public boolean pauseCampaign(long id, boolean isPause) throws IOException, Exception
     {       
@@ -178,16 +206,28 @@ public class SprintBotApiClient {
         return false;        
     }
     
-    public List<Campaign> getCampaigns() throws IOException, Exception
-    {                
+    public List<Campaign> getCampaigns() throws TokenExpiredException, IOException, Exception
+    {
+        
+       
+        //throw new TokenExpiredException("Token Expired"); 
                                 
         HttpsURLConnection connection = connection(Config.api + "/dialer/campaign", "GET", null);
         Campaign[] result;
         try (InputStream responseStream = connection.getInputStream()) {
+            int status = connection.getResponseCode();
+            
+            if(status == 403)
+                throw new TokenExpiredException("Token Expired"); 
+            
             ObjectMapper mapper = new ObjectMapper();
             result = mapper.readValue(responseStream, Campaign[].class);            
         }
         connection.disconnect();
+        
+        
+        //throw new TokenExpiredException("Token Expired"); 
+        
         return Arrays.asList(result);
     }
     
@@ -351,6 +391,10 @@ public class SprintBotApiClient {
     
     
     private HttpsURLConnection connection(String endpoint, String method, Object inputObject) throws MalformedURLException, IOException
+    {                                       
+        return this.connection(endpoint, method, inputObject, "application/json");
+    }
+    private HttpsURLConnection connection(String endpoint, String method, Object inputObject, String accept) throws MalformedURLException, IOException
     {
         trustAllCertyficates();
         URL url=new URL(endpoint);
@@ -358,7 +402,7 @@ public class SprintBotApiClient {
         con.setRequestMethod(method);
         con.setRequestProperty("Content-Type", "application/json; utf-8");
         con.setRequestProperty("Authorization", "Bearer " + Config.token);
-        con.setRequestProperty("Accept", "application/json");
+        con.setRequestProperty("Accept", accept);
         con.setDoOutput(true);
         con.setConnectTimeout(TIMEOUT);
         con.setReadTimeout(TIMEOUT);
