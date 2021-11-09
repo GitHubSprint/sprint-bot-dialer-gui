@@ -31,6 +31,7 @@ import pl.sprint.bot.dialer.model.StatusRecord;
 import pl.sprint.bot.dialer.model.StrategiesModel;
 import pl.sprint.bot.dialer.model.UploadFileResponse;
 import pl.sprint.bot.dialer.model.CsvFile;
+import pl.sprint.bot.dialer.model.Customer;
 import pl.sprint.bot.dialer.model.PhoneInfo;
 
 /**
@@ -135,12 +136,12 @@ public class SprintBotApiClient {
     {
         
         HttpsURLConnection connection = connection(Config.api + "/dialer/upload", "POST", csvFile);
-        InputStream responseStream = connection.getInputStream();
-        ObjectMapper mapper = new ObjectMapper();
-        
-        UploadFileResponse result = mapper.readValue(responseStream, UploadFileResponse.class);                                      
-        connection.disconnect();
-        
+        UploadFileResponse result;
+        try (InputStream responseStream = connection.getInputStream()) {
+            ObjectMapper mapper = new ObjectMapper();
+            result = mapper.readValue(responseStream, UploadFileResponse.class);
+            connection.disconnect();
+        }
         return result;
         
     }
@@ -181,12 +182,12 @@ public class SprintBotApiClient {
     {                
                                 
         HttpsURLConnection connection = connection(Config.api + "/dialer/campaign", "GET", null);
-        InputStream responseStream = connection.getInputStream();
-        ObjectMapper mapper = new ObjectMapper();
-        
-        Campaign[] result = mapper.readValue(responseStream, Campaign[].class);                                      
+        Campaign[] result;
+        try (InputStream responseStream = connection.getInputStream()) {
+            ObjectMapper mapper = new ObjectMapper();
+            result = mapper.readValue(responseStream, Campaign[].class);            
+        }
         connection.disconnect();
-        
         return Arrays.asList(result);
     }
     
@@ -195,10 +196,11 @@ public class SprintBotApiClient {
     {                
                                 
         HttpsURLConnection connection = connection(Config.api + "/dialer/record/campaign/" + id, "GET", null);
-        InputStream responseStream = connection.getInputStream();
-        ObjectMapper mapper = new ObjectMapper();
-        
-        ContactRecordModel[] result = mapper.readValue(responseStream, ContactRecordModel[].class);                                      
+        ContactRecordModel[] result;
+        try (InputStream responseStream = connection.getInputStream()) {
+            ObjectMapper mapper = new ObjectMapper();
+            result = mapper.readValue(responseStream, ContactRecordModel[].class);
+        }
         connection.disconnect();
         
         return Arrays.asList(result);
@@ -207,10 +209,11 @@ public class SprintBotApiClient {
     {                
                                 
         HttpsURLConnection connection = connection(Config.api + "/dialer/record/campaign/" + id + "/" + status, "GET", null);
-        InputStream responseStream = connection.getInputStream();
-        ObjectMapper mapper = new ObjectMapper();
-        
-        ContactRecordModel[] result = mapper.readValue(responseStream, ContactRecordModel[].class);                                      
+        ContactRecordModel[] result;
+        try (InputStream responseStream = connection.getInputStream()) {
+            ObjectMapper mapper = new ObjectMapper();
+            result = mapper.readValue(responseStream, ContactRecordModel[].class);
+        }
         connection.disconnect();
         
         return Arrays.asList(result);
@@ -221,10 +224,11 @@ public class SprintBotApiClient {
     {                
                                 
         HttpsURLConnection connection = connection(Config.api + "/dialer/phoneinfo", "GET", null);
-        InputStream responseStream = connection.getInputStream();
-        ObjectMapper mapper = new ObjectMapper();
-        
-        PhoneInfo[] result = mapper.readValue(responseStream, PhoneInfo[].class);                                      
+        PhoneInfo[] result;
+        try (InputStream responseStream = connection.getInputStream()) {
+            ObjectMapper mapper = new ObjectMapper();
+            result = mapper.readValue(responseStream, PhoneInfo[].class);
+        }
         connection.disconnect();
         
         return Arrays.asList(result);
@@ -233,11 +237,25 @@ public class SprintBotApiClient {
     {                
                                 
         HttpsURLConnection connection = connection(Config.api + "/dialer/billing", "GET", null);
-        InputStream responseStream = connection.getInputStream();
-        ObjectMapper mapper = new ObjectMapper();
+        Billing[] result;
+        try (InputStream responseStream = connection.getInputStream()) {
+            ObjectMapper mapper = new ObjectMapper();
+            result = mapper.readValue(responseStream, Billing[].class);
+            connection.disconnect();
+        }
         
-        Billing[] result = mapper.readValue(responseStream, Billing[].class);                                      
-        connection.disconnect();
+        return Arrays.asList(result);
+    }
+    public List<Customer> getCustomers() throws IOException, Exception
+    {                
+                                
+        HttpsURLConnection connection = connection(Config.api + "/dialer/customer", "GET", null);
+        Customer[] result;
+        try (InputStream responseStream = connection.getInputStream()) {
+            ObjectMapper mapper = new ObjectMapper();
+            result = mapper.readValue(responseStream, Customer[].class);
+            connection.disconnect();
+        }
         
         return Arrays.asList(result);
     }
@@ -246,24 +264,24 @@ public class SprintBotApiClient {
     {                
                                 
         HttpsURLConnection connection = connection(Config.api + "/dialer/strategy", "GET", null);
-        InputStream responseStream = connection.getInputStream();
-        ObjectMapper mapper = new ObjectMapper();
-        
-        String[] result = mapper.readValue(responseStream, String[].class);                                      
-        connection.disconnect();
-        
+        String[] result;
+        try (InputStream responseStream = connection.getInputStream()) {
+            ObjectMapper mapper = new ObjectMapper();
+            result = mapper.readValue(responseStream, String[].class);
+            connection.disconnect();
+        }
         return Arrays.asList(result);
     }
     public StrategiesModel getStrategyByName(String name) throws IOException, Exception
     {                
                                 
         HttpsURLConnection connection = connection(Config.api + "/dialer/strategy/" + name, "GET", null);
-        InputStream responseStream = connection.getInputStream();
-        ObjectMapper mapper = new ObjectMapper();
-        
-        StrategiesModel result = mapper.readValue(responseStream, StrategiesModel.class);                                      
-        connection.disconnect();
-        
+        StrategiesModel result;
+        try (InputStream responseStream = connection.getInputStream()) {
+            ObjectMapper mapper = new ObjectMapper();
+            result = mapper.readValue(responseStream, StrategiesModel.class);
+            connection.disconnect();
+        }
         return result;
     }
    
@@ -274,12 +292,12 @@ public class SprintBotApiClient {
                                 
         HttpsURLConnection connection = connection(Config.api + "/dialer/record/counters/" + id, "GET", null);                
         
-        InputStream responseStream = connection.getInputStream();
-        ObjectMapper mapper = new ObjectMapper();
-        
-        RecordsCounts result = mapper.readValue(responseStream, RecordsCounts.class);                                      
-        connection.disconnect();
-        
+        RecordsCounts result;
+        try (InputStream responseStream = connection.getInputStream()) {
+            ObjectMapper mapper = new ObjectMapper();
+            result = mapper.readValue(responseStream, RecordsCounts.class);
+            connection.disconnect();
+        }
         return result;
     }
     
@@ -310,18 +328,17 @@ public class SprintBotApiClient {
 
                     if (status == 200) 
                     {
-                        BufferedReader in = new BufferedReader(new InputStreamReader(con.getInputStream()));
-                        String inputLine;
-                        StringBuffer content = new StringBuffer();
-                        while ((inputLine = in.readLine()) != null) {
-                            content.append(inputLine);
+                        try (BufferedReader in = new BufferedReader(new InputStreamReader(con.getInputStream()))) {
+                            String inputLine;
+                            StringBuffer content = new StringBuffer();
+                            while ((inputLine = in.readLine()) != null) {
+                                content.append(inputLine);
+                            }
+                            
+                            Pattern tokenPattern = Pattern.compile("\"token\":\"([^\"]*)\"");
+                            Matcher tokenMatcher = tokenPattern.matcher(content);
+                            if (tokenMatcher.find()) token = tokenMatcher.group(1);
                         }
-
-                        Pattern tokenPattern = Pattern.compile("\"token\":\"([^\"]*)\"");
-                        Matcher tokenMatcher = tokenPattern.matcher(content);
-                        if (tokenMatcher.find()) token = tokenMatcher.group(1);
-
-                        in.close();
                     }
                     con.disconnect();
                 } catch (Exception ex) {

@@ -45,6 +45,7 @@ import pl.sprint.bot.dialer.model.Campaign;
 import pl.sprint.bot.dialer.model.CampaignModel;
 import pl.sprint.bot.dialer.model.ContactRecordModel;
 import pl.sprint.bot.dialer.model.CsvFile;
+import pl.sprint.bot.dialer.model.Customer;
 import pl.sprint.bot.dialer.model.PhoneInfo;
 import pl.sprint.bot.dialer.model.RecordsCounts;
 import pl.sprint.bot.dialer.model.StatusRecord;
@@ -179,6 +180,17 @@ public class Main extends javax.swing.JFrame {
                       JOptionPane.showMessageDialog(null, "Problem with getting getAllBillings error: " + ex.getMessage());
                   }
                   updateBillingTable(billings);
+              }
+              else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Customer"))
+              {
+                  List<Customer> customer = new ArrayList<>(); 
+                  try {
+                      customer = apiClient.getCustomers();
+                  } catch (Exception ex) {
+                      logger.error("changeListener getCustomers Error : " + ex, ex);
+                      JOptionPane.showMessageDialog(null, "Problem with getting getCustomers error: " + ex.getMessage());
+                  }
+                  updateCustomerTable(customer);
               }
             }
           };
@@ -543,6 +555,41 @@ public class Main extends javax.swing.JFrame {
         this.jTableBilling.setAutoCreateRowSorter(true);
         
     }
+    private void updateCustomerTable(List<Customer> customer)
+    {               
+        
+        DefaultTableModel dtm = new DefaultTableModel(0, 0)
+            {
+            @Override
+            public boolean isCellEditable(int row, int column)
+            {                        
+                return false;
+            }
+        };
+        String[] columnNames = new String[] {"ID", "CUSTOMER ID", "NAME", "SURNAME", "NOTES"};
+        dtm.setColumnIdentifiers(columnNames);
+        
+        for(Customer c: customer)
+        {
+            dtm.addRow
+            (
+                    new Object[] 
+                    {
+                        c.getId(),
+                        c.getCustomerId(),
+                        c.getName(),
+                        c.getSurname(),
+                        c.getNotes()
+                    }
+            );
+        }
+                                                
+        this.jTableCustomer.setModel(dtm);
+        this.jTableCustomer.getColumnModel().getColumn(0).setPreferredWidth(10);        
+        this.jTableCustomer.setAutoResizeMode(JTable.AUTO_RESIZE_LAST_COLUMN); 
+        this.jTableCustomer.setAutoCreateRowSorter(true);
+        
+    }
     
     
     
@@ -613,19 +660,25 @@ public class Main extends javax.swing.JFrame {
     {
         TableRowSorter<TableModel> tr = new TableRowSorter<>(jTableRecords.getModel()); 
         jTableRecords.setRowSorter(tr);
-        tr.setRowFilter(RowFilter.regexFilter(query));
+        tr.setRowFilter(RowFilter.regexFilter("(?i)"+ query));
     }
     private void filterPhoneInfo(String query)
     {
         TableRowSorter<TableModel> tr = new TableRowSorter<>(jTablePhoneInfo.getModel()); 
         jTablePhoneInfo.setRowSorter(tr);
-        tr.setRowFilter(RowFilter.regexFilter(query));
+        tr.setRowFilter(RowFilter.regexFilter("(?i)" + query));
     }
     private void filterBilling(String query)
     {
         TableRowSorter<TableModel> tr = new TableRowSorter<>(jTableBilling.getModel()); 
         jTableBilling.setRowSorter(tr);
-        tr.setRowFilter(RowFilter.regexFilter(query));
+        tr.setRowFilter(RowFilter.regexFilter("(?i)" + query));
+    }
+    private void filterCustomer(String query)
+    {
+        TableRowSorter<TableModel> tr = new TableRowSorter<>(jTableCustomer.getModel()); 
+        jTableCustomer.setRowSorter(tr);
+        tr.setRowFilter(RowFilter.regexFilter("(?i)"+ query));
     }
     
     
@@ -691,6 +744,10 @@ public class Main extends javax.swing.JFrame {
         jTextFilterBilling = new javax.swing.JTextField();
         jScrollPane9 = new javax.swing.JScrollPane();
         jTableBilling = new javax.swing.JTable();
+        jPanel10 = new javax.swing.JPanel();
+        jScrollPane10 = new javax.swing.JScrollPane();
+        jTableCustomer = new javax.swing.JTable();
+        jTextFilterCustomer = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("SprintBot Dialer client");
@@ -1225,6 +1282,60 @@ public class Main extends javax.swing.JFrame {
 
         jTabbedPaneMain.addTab("Billing", jPanel9);
 
+        jTableCustomer.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
+            },
+            new String [] {
+                "ID", "CUSTOMER ID", "NAME", "SURNAME", "NOTES"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jScrollPane10.setViewportView(jTableCustomer);
+        if (jTableCustomer.getColumnModel().getColumnCount() > 0) {
+            jTableCustomer.getColumnModel().getColumn(0).setResizable(false);
+            jTableCustomer.getColumnModel().getColumn(0).setPreferredWidth(5);
+            jTableCustomer.getColumnModel().getColumn(1).setResizable(false);
+            jTableCustomer.getColumnModel().getColumn(2).setResizable(false);
+            jTableCustomer.getColumnModel().getColumn(3).setResizable(false);
+            jTableCustomer.getColumnModel().getColumn(4).setResizable(false);
+        }
+
+        jTextFilterCustomer.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                jTextFilterCustomerKeyReleased(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
+        jPanel10.setLayout(jPanel10Layout);
+        jPanel10Layout.setHorizontalGroup(
+            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane10, javax.swing.GroupLayout.DEFAULT_SIZE, 927, Short.MAX_VALUE)
+            .addGroup(jPanel10Layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(jTextFilterCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 314, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+        jPanel10Layout.setVerticalGroup(
+            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel10Layout.createSequentialGroup()
+                .addComponent(jScrollPane10, javax.swing.GroupLayout.DEFAULT_SIZE, 297, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jTextFilterCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+
+        jTabbedPaneMain.addTab("Customer", jPanel10);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -1688,6 +1799,11 @@ public class Main extends javax.swing.JFrame {
         filterBilling(query);
     }//GEN-LAST:event_jTextFilterBillingKeyReleased
 
+    private void jTextFilterCustomerKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jTextFilterCustomerKeyReleased
+        String query=jTextFilterCustomer.getText();
+        filterCustomer(query);
+    }//GEN-LAST:event_jTextFilterCustomerKeyReleased
+
     
     private void setTimer(boolean status)
     {
@@ -1769,6 +1885,7 @@ public class Main extends javax.swing.JFrame {
     private javax.swing.JList<String> jListCampaignsRec;
     private javax.swing.JList<String> jListStrategies;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel10;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
@@ -1779,6 +1896,7 @@ public class Main extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel9;
     private javax.swing.JPanel jPanleCampaign;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane10;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JScrollPane jScrollPane4;
@@ -1791,11 +1909,13 @@ public class Main extends javax.swing.JFrame {
     private javax.swing.JTable jTableBilling;
     private javax.swing.JTable jTableCampaignEditable;
     private javax.swing.JTable jTableCampaignReadOnly;
+    private javax.swing.JTable jTableCustomer;
     private javax.swing.JTable jTablePhoneInfo;
     private javax.swing.JTable jTableRecords;
     private javax.swing.JTable jTableStrategy;
     private javax.swing.JTextField jTextFilter;
     private javax.swing.JTextField jTextFilterBilling;
+    private javax.swing.JTextField jTextFilterCustomer;
     private javax.swing.JTextField jTextFilterPhoneInfo;
     // End of variables declaration//GEN-END:variables
 }
