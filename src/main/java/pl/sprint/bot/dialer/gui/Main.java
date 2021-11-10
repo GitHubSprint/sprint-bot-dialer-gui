@@ -15,7 +15,6 @@ import java.io.FileOutputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
 import javax.swing.JFileChooser;
@@ -213,7 +212,7 @@ public class Main extends javax.swing.JFrame {
                   setCampaigns(selectedCampaignIdx, true);                
             }
         };
-        timer=new Timer(10000,al);//create the timer which calls the actionperformed method for every 1000 millisecond(1 second=1000 millisecond)
+        timer=new Timer(5000,al);//create the timer which calls the actionperformed method for every 1000 millisecond(1 second=1000 millisecond)
         timer.start();//start the task       
         
         defaultTableBorder = jTableCampaignEditable.getBorder(); 
@@ -671,9 +670,14 @@ public class Main extends javax.swing.JFrame {
         }
     }
     
-    private void msgBox(String s)
+    private void msgBoxOption(String message, String title, int option)
     {
-        JOptionPane.showMessageDialog(this, s);
+        JOptionPane.showMessageDialog(this, message,title, option);
+    }
+    
+    private void msgBox(String message)
+    {
+        JOptionPane.showMessageDialog(this, message);
     }
     
     
@@ -1437,12 +1441,12 @@ public class Main extends javax.swing.JFrame {
 
             if(!result.isUploaded())
             {
-                msgBox("File is not uploaded! " + result.getError());
+                msgBoxOption("File is not uploaded! " + result.getError(), "Warning", JOptionPane.WARNING_MESSAGE);
             }
 
         } catch (Exception ex) {
             logger.error("jButtonUploadActionPerformed Error : " + ex, ex);
-            msgBox("File is not uploaded, Please check logs for more information. Error\n " + ex.getMessage());
+            msgBoxOption("File is not uploaded, Please check logs for more information. Error\n " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);                       
         }
 
         setSelectedCampaignForRecords(selectedCampaignIdxRec);
@@ -1489,7 +1493,8 @@ public class Main extends javax.swing.JFrame {
 
         if(strategyName.equals("default"))
         {
-            msgBox("Default Strategy cannot be deleted!");
+            msgBoxOption("Default Strategy cannot be deleted!", "Warning", JOptionPane.WARNING_MESSAGE);
+            
             return;
         }
 
@@ -1498,14 +1503,14 @@ public class Main extends javax.swing.JFrame {
             boolean ret = apiClient.deleteStrategy(strategyName);
             if(!ret)
             {
-                msgBox("Strategy not deleted! Check server logs for more information.");
+                msgBoxOption("Strategy not deleted! Check server logs for more information.", "Warning", JOptionPane.WARNING_MESSAGE);
             }
 
             setStrategies(0);
 
         } catch (Exception ex) {
             logger.error("jButtonUpdateStrategy1ActionPerformed Error : " + ex, ex);
-            msgBox("Strategy not deleted! Error\n" + ex.getMessage());
+            msgBoxOption("Strategy not deleted! Error\n" + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButtonUpdateStrategy1ActionPerformed
 
@@ -1569,14 +1574,14 @@ public class Main extends javax.swing.JFrame {
             boolean ret = apiClient.updateStrategy(model);
             if(!ret)
             {
-                msgBox("Strategy not updated! Check server logs for more information.");
+                msgBoxOption("Strategy not updated! Check server logs for more information.", "Warning", JOptionPane.WARNING_MESSAGE);
             }
 
             setStrategies(selectedStrategyIdx);
 
         } catch (Exception ex) {
             logger.error("jButtonUpdateStrategyActionPerformed Error : " + ex, ex);
-            msgBox("Strategy not updated, Error\n" + ex.getMessage());
+            msgBoxOption("Strategy not updated, Error\n" + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
 
     }//GEN-LAST:event_jButtonUpdateStrategyActionPerformed
@@ -1594,14 +1599,14 @@ public class Main extends javax.swing.JFrame {
             boolean ret = apiClient.addStrategy(model);
             if(!ret)
             {
-                msgBox("Strategy not added! Check server logs for more information.");
+                msgBoxOption("Strategy not added! Check server logs for more information.", "Warning", JOptionPane.WARNING_MESSAGE);
             }
 
             setStrategies(strategies.size());
 
         } catch (Exception ex) {
             logger.error("jButtonAddStrategyActionPerformed Error : " + ex, ex);
-            msgBox("Strategy not added, Error " + ex.getMessage());
+            msgBoxOption("Strategy not added, Error " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButtonAddStrategyActionPerformed
 
@@ -1653,7 +1658,7 @@ public class Main extends javax.swing.JFrame {
 
                 } catch (Exception ex) {
                     logger.error("jButtonStopStartActionPerformed Error : " + ex, ex);
-                    msgBox("Campaign not stopped, Error " + ex.getMessage());
+                    msgBoxOption("Campaign not stopped, Error " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
                 }
             }
         }
@@ -1662,7 +1667,7 @@ public class Main extends javax.swing.JFrame {
 
             if(Tools.isEmpty(campaign.getBotname()))
             {
-                msgBox("Please set BOTNAME for " + campaign.getName() + " campaign!");
+                msgBoxOption("Please set BOTNAME for " + campaign.getName() + " campaign!", "Warning", JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
@@ -1671,7 +1676,7 @@ public class Main extends javax.swing.JFrame {
 
             } catch (Exception ex) {
                 logger.error("jButtonStopStartActionPerformed Error : " + ex, ex);
-                msgBox("Campaign not started, Error " + ex.getMessage());
+                msgBoxOption("Campaign not started, Error " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
 
@@ -1683,7 +1688,7 @@ public class Main extends javax.swing.JFrame {
         Campaign campaign = campaigns.get(selectedCampaignIdx);
         if(!campaign.isActive())
         {
-            msgBox("Campaign " + campaign.getName() + " is not Active!");
+            msgBoxOption("Campaign " + campaign.getName() + " is not Active!", "Warning", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -1694,7 +1699,7 @@ public class Main extends javax.swing.JFrame {
 
             } catch (Exception ex) {
                 logger.error("jButtonStopStartActionPerformed Error : " + ex, ex);
-                msgBox("Campaign not started, Error " + ex.getMessage());
+                msgBoxOption("Campaign not started, Error " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
 
         }
@@ -1705,7 +1710,7 @@ public class Main extends javax.swing.JFrame {
 
             } catch (Exception ex) {
                 logger.error("jButtonStopStartActionPerformed Error : " + ex, ex);
-                msgBox("Campaign not started, Error " + ex.getMessage());
+                msgBoxOption("Campaign not started, Error " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
 
@@ -1719,7 +1724,7 @@ public class Main extends javax.swing.JFrame {
 
         if(campaign.isActive())
         {
-            msgBox("Campaign " + campaign.getName() + " is Active, please stop campaign before delete!");
+            msgBoxOption("Campaign " + campaign.getName() + " is Active, please stop campaign before delete!", "Warning", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -1737,7 +1742,7 @@ public class Main extends javax.swing.JFrame {
             }
         } catch (Exception ex) {
             logger.error("jButtonDeleteCampaignActionPerformed Error : " + ex, ex);
-            msgBox("Campaign not deleted, Error " + ex.getMessage());
+            msgBoxOption("Campaign not deleted, Error " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
 
     }//GEN-LAST:event_jButtonDeleteCampaignActionPerformed
@@ -1773,7 +1778,7 @@ public class Main extends javax.swing.JFrame {
 
             if(checkStrategy == null)
             {
-                msgBox("Invalid Strategy Name!");
+                msgBoxOption("Invalid Strategy Name!", "Warning", JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
@@ -1790,7 +1795,7 @@ public class Main extends javax.swing.JFrame {
             setTimer(true);
         } catch (Exception ex) {
             logger.error("jButtonUpdateCampaignActionPerformed Error : " + ex, ex);
-            msgBox("Campaign not updated, Error " + ex.getMessage());
+            msgBoxOption("Campaign not updated, Error " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButtonUpdateCampaignActionPerformed
 
@@ -1798,7 +1803,7 @@ public class Main extends javax.swing.JFrame {
         String cname = JOptionPane.showInputDialog("Enter Campaign name","");
 
         if(Tools.isEmpty(cname))
-        return;
+            return;
 
         LocalDateTime ldt = LocalDateTime.now();
 
@@ -1825,7 +1830,7 @@ public class Main extends javax.swing.JFrame {
 
         } catch (Exception ex) {
             logger.error("jButtonAddCampaignActionPerformed Error : " + ex, ex);
-            msgBox("Campaign not added, Error " + ex.getMessage());
+            msgBoxOption("Campaign not added, Error " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButtonAddCampaignActionPerformed
 
