@@ -80,21 +80,21 @@ public class SprintBotApiClient {
     }
     
     
-    public boolean isCampaignInProgress(long id) throws IOException, Exception
-    {
-        boolean ret = false;
-        HttpsURLConnection connection = connection(Config.api + "/dialer/campaign/inprogress/" + id, "GET", null);
-        int status = connection.getResponseCode();
-        
-        if(status == 200)
-        {
-            try (BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
-                ret = Boolean.valueOf(in.readLine());
-            }
-        }        
-        connection.disconnect();
-        return ret;                                        
-    }
+//    public boolean isCampaignInProgress(long id) throws IOException, Exception
+//    {
+//        boolean ret = false;
+//        HttpsURLConnection connection = connection(Config.api + "/dialer/campaign/inprogress/" + id, "GET", null);
+//        int status = connection.getResponseCode();
+//        
+//        if(status == 200)
+//        {
+//            try (BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
+//                ret = Boolean.valueOf(in.readLine());
+//            }
+//        }        
+//        connection.disconnect();
+//        return ret;                                        
+//    }
     public boolean deleteCampaign(long id) throws IOException, Exception
     {       
         HttpsURLConnection connection = connection(Config.api + "/dialer/campaign/" + id, "DELETE", null);

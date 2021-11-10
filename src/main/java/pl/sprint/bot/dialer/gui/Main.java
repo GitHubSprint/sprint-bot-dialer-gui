@@ -318,10 +318,7 @@ public class Main extends javax.swing.JFrame {
         Campaign c = campaigns.get(idx);
         
         selectedCampaignIdx = idx;
-        
-        
-        //if(c.isInProgress())
-        jButtonStopStart.setEnabled(!c.isInProgress());
+                                
         
         RecordsCounts cnts = new RecordsCounts(); 
         
@@ -330,6 +327,14 @@ public class Main extends javax.swing.JFrame {
         } catch (Exception ex) {
             logger.error("setSelectedCampaign getCampaignCounts Error : " + ex, ex); 
         }
+        
+        
+        boolean inProgress = false;
+        if(cnts.getCntActive() > 0)
+            inProgress = true;
+        
+                    
+        jButtonStopStart.setEnabled(!inProgress);
         
         cName.setText(c.getName().toUpperCase());
         
@@ -344,7 +349,7 @@ public class Main extends javax.swing.JFrame {
         dtmRO.addRow(new Object[] {"PAUSED", c.isPaused()});
         dtmRO.addRow(new Object[] {"STARTED", c.getStartTimestamp()});
         dtmRO.addRow(new Object[] {"STOPPED", c.getStopTimestamp()});
-        dtmRO.addRow(new Object[] {"IN PROGRESS",c.isInProgress()});
+        dtmRO.addRow(new Object[] {"IN PROGRESS",inProgress});
         
         dtmRO.addRow(new Object[] {"ALL RECORDS", cnts.getCntAll()});
         dtmRO.addRow(new Object[] {"ACTIVE RECORDS", cnts.getCntActive()});
@@ -1626,10 +1631,28 @@ public class Main extends javax.swing.JFrame {
             {
                 try {
                     String filename = apiClient.stopCampaign(campaign.getId());
-                                                                                                                        
-                    if(filename != null)
+                    
+                    logger.info("jButtonStopStartActionPerformed stopCampaign filename: " + filename);
+                    
+                    if(filename == null || filename.length() == 0)
                     {
-                        logger.info("jButtonStopStartActionPerformed stopCampaign filename: " + filename);
+                        logger.warn("jButtonStopStartActionPerformed stopCampaign filename is empty!");
+                    }
+                    else if(filename.equals("ERROR"))
+                    {
+                        msgBoxOption("Campaign is in progress, please pause campaign before stop.", "Warning", JOptionPane.WARNING_MESSAGE);
+                    }
+                    else if(filename.equals("IN_PROGRESS"))
+                    {
+                        msgBoxOption("Campaign is in progress, please pause campaign before stop.", "Warning", JOptionPane.WARNING_MESSAGE);
+                    }                    
+                    else if(filename.equals("NOT_ACTIVE"))
+                    {
+                        msgBoxOption("Campaign is not active!", "Warning", JOptionPane.WARNING_MESSAGE);
+                    }                    
+                    else
+                    {
+                        
                         byte[] bytes  = apiClient.getFinishedCampaignFile(filename);                    
                     
                         JFileChooser fileChooser = new JFileChooser();
@@ -1650,9 +1673,7 @@ public class Main extends javax.swing.JFrame {
                             try (FileOutputStream outputStream = new FileOutputStream(outputFile)) {                                                                            
                                 outputStream.write(bytes);
                             }
-                        }
-                        
-                        
+                        }                                                
                     }
                     
 
