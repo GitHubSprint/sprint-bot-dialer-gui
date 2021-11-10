@@ -57,6 +57,18 @@ public class Campaign
     private String strategyName; 
     
     private String generalTransferNo; 
+    
+    private boolean inProgress;
+
+    public boolean isInProgress() {
+        return inProgress;
+    }
+
+    public void setInProgress(boolean inProgress) {
+        this.inProgress = inProgress;
+    }
+    
+    
 
     public String getGeneralTransferNo() {
         return generalTransferNo;

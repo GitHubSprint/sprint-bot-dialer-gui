@@ -208,9 +208,9 @@ public class Main extends javax.swing.JFrame {
          ActionListener al=new ActionListener() {
             public void actionPerformed(ActionEvent ae) 
             {
-                List<Campaign> active = campaigns.stream().filter(f -> f.isActive()).collect(Collectors.toList());                
-                if(!active.isEmpty())
-                    setCampaigns(selectedCampaignIdx, true);                
+//                List<Campaign> active = campaigns.stream().filter(f -> f.isActive()).collect(Collectors.toList());                
+//                if(!active.isEmpty())
+                  setCampaigns(selectedCampaignIdx, true);                
             }
         };
         timer=new Timer(10000,al);//create the timer which calls the actionperformed method for every 1000 millisecond(1 second=1000 millisecond)
@@ -320,6 +320,10 @@ public class Main extends javax.swing.JFrame {
         
         selectedCampaignIdx = idx;
         
+        
+        //if(c.isInProgress())
+        jButtonStopStart.setEnabled(!c.isInProgress());
+        
         RecordsCounts cnts = new RecordsCounts(); 
         
         try {
@@ -341,12 +345,13 @@ public class Main extends javax.swing.JFrame {
         dtmRO.addRow(new Object[] {"PAUSED", c.isPaused()});
         dtmRO.addRow(new Object[] {"STARTED", c.getStartTimestamp()});
         dtmRO.addRow(new Object[] {"STOPPED", c.getStopTimestamp()});
+        dtmRO.addRow(new Object[] {"IN PROGRESS",c.isInProgress()});
         
         dtmRO.addRow(new Object[] {"ALL RECORDS", cnts.getCntAll()});
         dtmRO.addRow(new Object[] {"ACTIVE RECORDS", cnts.getCntActive()});
         dtmRO.addRow(new Object[] {"CLOSED RECORDS", cnts.getCntClosed()});
         dtmRO.addRow(new Object[] {"WAITING RECORDS", cnts.getCntWaiting()});
-        dtmRO.addRow(new Object[] {"", ""});
+        
         
        
         this.jTableCampaignReadOnly.setModel(dtmRO);
@@ -1619,11 +1624,9 @@ public class Main extends javax.swing.JFrame {
                                                                                                                         
                     if(filename != null)
                     {
+                        logger.info("jButtonStopStartActionPerformed stopCampaign filename: " + filename);
                         byte[] bytes  = apiClient.getFinishedCampaignFile(filename);                    
                     
-                        logger.info("jButtonStopStartActionPerformed stopCampaign filename: " + filename);
-                        
-                        
                         JFileChooser fileChooser = new JFileChooser();
                         File ff = new File(Config.lastDirecotry); 
                         

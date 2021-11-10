@@ -47,20 +47,7 @@ public class SprintBotApiClient {
     
     public int addCampaign(CampaignModel campaign) throws IOException, Exception
     {
-        /*
-        {
-            "botname": "test",
-            "channels": 10,
-            "description": "test",
-            "dnis": "123456789",
-            "endtime": "20:00",
-            "name": "test4",
-            "startCampaign": "2021-10-18 09:00",
-            "starttime": "09:00",
-            "stopCampaign": "2022-10-18 09:00",
-            "strategyName": "default"
-          }
-        */
+        
         int ret = -1;
         HttpsURLConnection connection = connection(Config.api + "/dialer/campaign", "POST", campaign);
         int status = connection.getResponseCode();
@@ -89,9 +76,24 @@ public class SprintBotApiClient {
         }
         
         connection.disconnect();
-        return ret;
-                                
+        return ret;                                        
+    }
+    
+    
+    public boolean isCampaignInProgress(long id) throws IOException, Exception
+    {
+        boolean ret = false;
+        HttpsURLConnection connection = connection(Config.api + "/dialer/campaign/inprogress/" + id, "GET", null);
+        int status = connection.getResponseCode();
         
+        if(status == 200)
+        {
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
+                ret = Boolean.valueOf(in.readLine());
+            }
+        }        
+        connection.disconnect();
+        return ret;                                        
     }
     public boolean deleteCampaign(long id) throws IOException, Exception
     {       
@@ -131,7 +133,7 @@ public class SprintBotApiClient {
     public byte[] getFinishedCampaignFile(String fileName) throws IOException, Exception
     {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        HttpsURLConnection connection = connection(Config.api + "/dialer/campaign/" + fileName, "GET", null, "*");
+        HttpsURLConnection connection = connection(Config.api + "/dialer/campaign/finished/" + fileName, "GET", null, "*");
         int status = connection.getResponseCode();  
         
         logger.info("getFinishedCampaignFile fileName: " + fileName + " status: " + status);
@@ -224,10 +226,7 @@ public class SprintBotApiClient {
             result = mapper.readValue(responseStream, Campaign[].class);            
         }
         connection.disconnect();
-        
-        
-        //throw new TokenExpiredException("Token Expired"); 
-        
+                                
         return Arrays.asList(result);
     }
     
