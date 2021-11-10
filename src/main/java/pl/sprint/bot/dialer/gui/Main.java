@@ -333,7 +333,9 @@ public class Main extends javax.swing.JFrame {
         if(cnts.getCntActive() > 0)
             inProgress = true;
         
-                    
+        
+        //logger.info("setSelectedCampaign active: " + cnts.getCntActive() + " inProgress: " + inProgress);
+        
         jButtonStopStart.setEnabled(!inProgress);
         
         cName.setText(c.getName().toUpperCase());
