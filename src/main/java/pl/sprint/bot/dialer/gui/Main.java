@@ -332,9 +332,7 @@ public class Main extends javax.swing.JFrame {
         boolean inProgress = false;
         if(cnts.getCntActive() > 0)
             inProgress = true;
-        
-        
-        //logger.info("setSelectedCampaign active: " + cnts.getCntActive() + " inProgress: " + inProgress);
+                        
         
         jButtonStopStart.setEnabled(!inProgress);
         
