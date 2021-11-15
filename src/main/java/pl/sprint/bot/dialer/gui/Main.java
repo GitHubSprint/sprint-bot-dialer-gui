@@ -15,6 +15,8 @@ import java.io.FileOutputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
 import javax.swing.JFileChooser;
@@ -209,7 +211,12 @@ public class Main extends javax.swing.JFrame {
             {
 //                List<Campaign> active = campaigns.stream().filter(f -> f.isActive()).collect(Collectors.toList());                
 //                if(!active.isEmpty())
-                  setCampaigns(selectedCampaignIdx, true);                
+                ExecutorService executor = Executors.newFixedThreadPool(1); 
+                executor.execute(() -> 
+                {
+                    setCampaigns(selectedCampaignIdx, true);
+                });
+                                
             }
         };
         timer=new Timer(5000,al);//create the timer which calls the actionperformed method for every 1000 millisecond(1 second=1000 millisecond)
@@ -611,6 +618,7 @@ public class Main extends javax.swing.JFrame {
     
     private void setCampaigns(int idx, boolean auto)
     {
+        logger.debug("setCampaigns idx: " + idx + " auto: " + auto) ;
         try { 
                         
             campaigns = apiClient.getCampaigns();
