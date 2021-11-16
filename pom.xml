@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>pl.sprint</groupId>
     <artifactId>sprint-bot-dialer-gui</artifactId>
-    <version>1.0</version>
+    <version>1.0.5</version>
     <packaging>jar</packaging>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -34,34 +34,34 @@
             <groupId>com.sun.jersey</groupId>
             <artifactId>jersey-json</artifactId>
             <version>1.19.4</version>
-        </dependency> 
+        </dependency>         
     </dependencies>
     <build>    
         <resources>
          <resource>
-           <directory>src/main/resources</directory>
+           <directory>src/main/resources</directory>             
          </resource>
        </resources>
-       <plugins>          
+       <plugins>                    
             <plugin>
                 <artifactId>maven-jar-plugin</artifactId>
-                <version>3.1.2</version>
+                <version>3.2.0</version>
                 <configuration>
                     <archive>
                         <manifest>
                             <addClasspath>true</addClasspath>
                             <classpathPrefix>lib/</classpathPrefix>
-                            <mainClass>${mainClass}</mainClass>
+                            <mainClass>${mainClass}</mainClass>                                                     
                         </manifest>
                     </archive>            
                 </configuration>        
             </plugin>
-            <plugin>
+            <plugin>                
                 <artifactId>maven-assembly-plugin</artifactId>
                 <configuration>
                     <archive>
                         <manifest>
-                          <mainClass>${mainClass}</mainClass>
+                          <mainClass>${mainClass}</mainClass>                          
                         </manifest> 
                     </archive>
                   <descriptorRefs>

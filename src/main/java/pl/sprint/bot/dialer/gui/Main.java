@@ -15,8 +15,6 @@ import java.io.FileOutputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
 import javax.swing.JFileChooser;
@@ -62,6 +60,9 @@ import pl.sprint.bot.dialer.model.UploadFileResponse;
  */
 public class Main extends javax.swing.JFrame {
 
+    
+    private final String VERSION = "1.0.6";
+    
     private final Color defaultButtonColor;
     private final static org.slf4j.Logger logger = LoggerFactory.getLogger(Main.class); 
     private SprintBotApiClient apiClient; 
@@ -147,6 +148,16 @@ public class Main extends javax.swing.JFrame {
         
          jListStrategies.addListSelectionListener(listSelectionListenerStrategies);   
          
+        ActionListener al=new ActionListener() {
+            public void actionPerformed(ActionEvent ae) 
+            { 
+                setCampaigns(selectedCampaignIdx, true);
+                
+            }
+        };
+         
+        timer=new Timer(5000,al);//create the timer which calls the actionperformed method for every 1000 millisecond(1 second=1000 millisecond)
+        timer.start();//start the task       
          
          
          ChangeListener changeListener = new ChangeListener() 
@@ -154,7 +165,12 @@ public class Main extends javax.swing.JFrame {
             public void stateChanged(ChangeEvent changeEvent) {
               JTabbedPane sourceTabbedPane = (JTabbedPane) changeEvent.getSource();
               int index = sourceTabbedPane.getSelectedIndex();
-              //System.out.println("Tab changed to: " + sourceTabbedPane.getTitleAt(index));
+              if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Campaign"))
+                  timer.start();
+              else
+                  timer.stop();
+              
+              
               
               if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Record"))
               {
@@ -204,28 +220,14 @@ public class Main extends javax.swing.JFrame {
           };
           this.jTabbedPaneMain.addChangeListener(changeListener);
          
-         
-         
-         ActionListener al=new ActionListener() {
-            public void actionPerformed(ActionEvent ae) 
-            {
-//                List<Campaign> active = campaigns.stream().filter(f -> f.isActive()).collect(Collectors.toList());                
-//                if(!active.isEmpty())
-                ExecutorService executor = Executors.newFixedThreadPool(1); 
-                executor.execute(() -> 
-                {
-                    setCampaigns(selectedCampaignIdx, true);
-                });
-                                
-            }
-        };
-        timer=new Timer(5000,al);//create the timer which calls the actionperformed method for every 1000 millisecond(1 second=1000 millisecond)
-        timer.start();//start the task       
-        
+ 
         defaultTableBorder = jTableCampaignEditable.getBorder(); 
         defaultButtonColor = jButtonCampaignRefrech.getBackground(); 
-        
+                
+         this.setTitle("Sprint Dialer Client v." + VERSION);
+                                
     }
+        
     
         
     private void setSelectedStrategy(int idx)

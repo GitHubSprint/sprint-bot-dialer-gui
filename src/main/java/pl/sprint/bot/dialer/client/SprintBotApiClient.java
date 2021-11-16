@@ -219,7 +219,7 @@ public class SprintBotApiClient {
         try (InputStream responseStream = connection.getInputStream()) {
             int status = connection.getResponseCode();
             
-            if(status == 403)
+            if(status == 403 || status == 500)
                 throw new TokenExpiredException("Token Expired"); 
             
             ObjectMapper mapper = new ObjectMapper();
