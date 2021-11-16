@@ -11,7 +11,9 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.net.ssl.HostnameVerifier;
@@ -211,14 +213,14 @@ public class SprintBotApiClient {
     public List<Campaign> getCampaigns() throws TokenExpiredException, IOException, Exception
     {
         
-       
+      
         //throw new TokenExpiredException("Token Expired"); 
                                 
         HttpsURLConnection connection = connection(Config.api + "/dialer/campaign", "GET", null);
         Campaign[] result;
         try (InputStream responseStream = connection.getInputStream()) {
             int status = connection.getResponseCode();
-            
+            logger.info("getCampaigns status: " + status);
             if(status == 403 || status == 500)
                 throw new TokenExpiredException("Token Expired"); 
             
@@ -243,6 +245,19 @@ public class SprintBotApiClient {
         connection.disconnect();
         
         return Arrays.asList(result);
+    }
+       
+    public Map<String, String> getContactRecordExtData(long id) throws IOException, Exception
+    {                
+                                
+        HttpsURLConnection connection = connection(Config.api + "/dialer/record/" + id, "GET", null);
+        Map<String, String> result;
+        try (InputStream responseStream = connection.getInputStream()) {
+            ObjectMapper mapper = new ObjectMapper();
+            result = mapper.readValue(responseStream, HashMap.class);
+        }
+        connection.disconnect();        
+        return result;
     }
     public List<ContactRecordModel> getRecordsByCampaignIdAndStatus(long id, StatusRecord status) throws IOException, Exception
     {                

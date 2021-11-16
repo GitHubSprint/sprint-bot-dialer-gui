@@ -10,11 +10,16 @@ import java.awt.Color;
 import java.awt.Point;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
 import javax.swing.JFileChooser;
@@ -24,6 +29,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.RowFilter;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.border.Border;
 import javax.swing.border.LineBorder;
@@ -71,10 +77,11 @@ public class Main extends javax.swing.JFrame {
     private ClassLoader classloader = Thread.currentThread().getContextClassLoader();
     private int selectedCampaignIdx = -1;
     private int selectedStrategyIdx = -1;
-    private int selectedCampaignIdxRec = 0;
+    //private int selectedCampaignIdxRec = 0;
     private int selectedFilter = 3;
     private Timer timer;
     private Border defaultTableBorder;
+    private Point hintCell;
     /**
      * Creates new form Main
      */
@@ -88,71 +95,66 @@ public class Main extends javax.swing.JFrame {
         this.setResizable(false);
         this.jListCampaigns.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         this.jListStrategies.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);        
+        this.jListCampaignsRec.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        
         
         this.jTableCampaignReadOnly.setEnabled(false);
         
         
         this.apiClient = new SprintBotApiClient(); 
-        this.setCampaigns(0, false);
+        this.setCampaigns(0, true,"Main");
         
         this.setStrategies(0);
         
-        
-        
-        
-        ListSelectionListener listSelectionListenerCampaigns = new ListSelectionListener() {
-            public void valueChanged(ListSelectionEvent listSelectionEvent) {              
-              boolean adjust = listSelectionEvent.getValueIsAdjusting();              
-              if (!adjust) {
-                JList list = (JList) listSelectionEvent.getSource();
-                int selections[] = list.getSelectedIndices();
-                //List<Object> selectionValues = list.getSelectedValuesList();
-                for (int i = 0, n = selections.length; i < n; i++) {                                    
-                    setSelectedCampaign(selections[i]);
+        MouseListener mljListCampaigns = new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent evt) {
+                if (SwingUtilities.isLeftMouseButton(evt)) {
+                    if (jListCampaigns.getSelectedIndex() != -1) {
+                        int index = jListCampaigns.locationToIndex(evt.getPoint());                        
+                        logger.debug("mljListCampaigns index: " + index);
+                        setSelectedCampaign(index);             
+                    }
                 }
-              }
             }
-          };
+        };
+        jListCampaigns.addMouseListener(mljListCampaigns);
+                
         
-        
-        ListSelectionListener listSelectionListenerCampaignsForRecords = new ListSelectionListener() {
+       ListSelectionListener listSelectionListenerCampaignsForRecords = new ListSelectionListener() {           
             public void valueChanged(ListSelectionEvent listSelectionEvent) {              
               boolean adjust = listSelectionEvent.getValueIsAdjusting();              
               if (!adjust) {
                 JList list = (JList) listSelectionEvent.getSource();
-                int selections[] = list.getSelectedIndices();
-                //List<Object> selectionValues = list.getSelectedValuesList();
+                int selections[] = list.getSelectedIndices();                
                 for (int i = 0, n = selections.length; i < n; i++) {                                    
                     setSelectedCampaignForRecords(selections[i]);                    
                 }
               }
             }
-          };
-        
-         jListCampaigns.addListSelectionListener(listSelectionListenerCampaigns); 
+          };                 
          jListCampaignsRec.addListSelectionListener(listSelectionListenerCampaignsForRecords); 
+                           
          
         ListSelectionListener listSelectionListenerStrategies = new ListSelectionListener() {
             public void valueChanged(ListSelectionEvent listSelectionEvent) {              
               boolean adjust = listSelectionEvent.getValueIsAdjusting();              
               if (!adjust) {
                 JList list = (JList) listSelectionEvent.getSource();
-                int selections[] = list.getSelectedIndices();
-                //List<Object> selectionValues = list.getSelectedValuesList();
+                int selections[] = list.getSelectedIndices();                
                 for (int i = 0, n = selections.length; i < n; i++) {                                    
                     setSelectedStrategy(selections[i]);
                 }
               }
             }
-          };
-        
+          };        
          jListStrategies.addListSelectionListener(listSelectionListenerStrategies);   
          
+        //timer event
         ActionListener al=new ActionListener() {
             public void actionPerformed(ActionEvent ae) 
-            { 
-                setCampaigns(selectedCampaignIdx, true);
-                
+            {                
+                setCampaigns(selectedCampaignIdx, true, "Timer");                                                
             }
         };
          
@@ -160,65 +162,67 @@ public class Main extends javax.swing.JFrame {
         timer.start();//start the task       
          
          
-         ChangeListener changeListener = new ChangeListener() 
-         {
-            public void stateChanged(ChangeEvent changeEvent) {
-              JTabbedPane sourceTabbedPane = (JTabbedPane) changeEvent.getSource();
-              int index = sourceTabbedPane.getSelectedIndex();
-              if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Campaign"))
-                  timer.start();
-              else
-                  timer.stop();
-              
-              
-              
-              if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Record"))
-              {
-                  try {                      
-                      campaigns = apiClient.getCampaigns();
-                  } catch (Exception ex) {
-                      logger.error("changeListener getCampaigns Error : " + ex, ex);
-                  }
-                  
-                  if(!campaigns.isEmpty())
-                    setSelectedCampaignForRecords(selectedCampaignIdxRec);
-              }
-              else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("PhoneInfo"))
-              {
-                  List<PhoneInfo> infos = new ArrayList<>(); 
-                  try {
-                      infos = apiClient.getAllPhoneInfos();
-                  } catch (Exception ex) {
-                      logger.error("changeListener getAllPhoneInfos Error : " + ex, ex);
-                      JOptionPane.showMessageDialog(null, "Problem with getting PhoneInfo error: " + ex.getMessage());
-                  }
-                  updatePhoneInfoTable(infos);
-              }
-              else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Billing"))
-              {
-                  List<Billing> billings = new ArrayList<>(); 
-                  try {
-                      billings = apiClient.getAllBillings();
-                  } catch (Exception ex) {
-                      logger.error("changeListener getAllBillings Error : " + ex, ex);
-                      JOptionPane.showMessageDialog(null, "Problem with getting getAllBillings error: " + ex.getMessage());
-                  }
-                  updateBillingTable(billings);
-              }
-              else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Customer"))
-              {
-                  List<Customer> customer = new ArrayList<>(); 
-                  try {
-                      customer = apiClient.getCustomers();
-                  } catch (Exception ex) {
-                      logger.error("changeListener getCustomers Error : " + ex, ex);
-                      JOptionPane.showMessageDialog(null, "Problem with getting getCustomers error: " + ex.getMessage());
-                  }
-                  updateCustomerTable(customer);
-              }
+        ChangeListener changeListener = new ChangeListener() 
+        {
+           public void stateChanged(ChangeEvent changeEvent) {
+             JTabbedPane sourceTabbedPane = (JTabbedPane) changeEvent.getSource();
+             int index = sourceTabbedPane.getSelectedIndex();             
+
+           logger.debug("selectedCampaignIdx: " + selectedCampaignIdx);
+            if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Campaign"))
+            {
+                setTimer(true);     
+                setCampaigns(selectedCampaignIdx, true, "JTabbedPane - Campaign");
             }
-          };
-          this.jTabbedPaneMain.addChangeListener(changeListener);
+            else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Record"))
+             {
+                 try {                      
+                     campaigns = apiClient.getCampaigns();                     
+                     setTimer(false);
+                     setCampaigns(selectedCampaignIdx, false, "JTabbedPane - Record");
+                 } catch (Exception ex) {
+                     logger.error("changeListener getCampaigns Error : " + ex, ex);
+                 }                 
+             }
+             else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("PhoneInfo"))
+             {
+                 List<PhoneInfo> infos = new ArrayList<>(); 
+                 try {
+                     infos = apiClient.getAllPhoneInfos();
+                     setTimer(false);
+                 } catch (Exception ex) {
+                     logger.error("changeListener getAllPhoneInfos Error : " + ex, ex);
+                     JOptionPane.showMessageDialog(null, "Problem with getting PhoneInfo error: " + ex.getMessage());
+                 }
+                 updatePhoneInfoTable(infos);
+             }
+             else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Billing"))
+             {
+                 List<Billing> billings = new ArrayList<>(); 
+                 try {
+                     billings = apiClient.getAllBillings();
+                     setTimer(false);
+                 } catch (Exception ex) {
+                     logger.error("changeListener getAllBillings Error : " + ex, ex);
+                     JOptionPane.showMessageDialog(null, "Problem with getting getAllBillings error: " + ex.getMessage());
+                 }
+                 updateBillingTable(billings);
+             }
+             else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Customer"))
+             {
+                 List<Customer> customer = new ArrayList<>(); 
+                 try {
+                     customer = apiClient.getCustomers();
+                    setTimer(false);
+                 } catch (Exception ex) {
+                     logger.error("changeListener getCustomers Error : " + ex, ex);
+                     JOptionPane.showMessageDialog(null, "Problem with getting getCustomers error: " + ex.getMessage());
+                 }
+                 updateCustomerTable(customer);
+             }
+           }
+         };
+         this.jTabbedPaneMain.addChangeListener(changeListener);
          
  
         defaultTableBorder = jTableCampaignEditable.getBorder(); 
@@ -327,8 +331,7 @@ public class Main extends javax.swing.JFrame {
         Campaign c = campaigns.get(idx);
         
         selectedCampaignIdx = idx;
-                                
-        
+                        
         RecordsCounts cnts = new RecordsCounts(); 
         
         try {
@@ -368,9 +371,7 @@ public class Main extends javax.swing.JFrame {
         
        
         this.jTableCampaignReadOnly.setModel(dtmRO);
-        
-        
-        //DefaultTableModel dtmEdit = new DefaultTableModel(10, 2);  
+                        
         DefaultTableModel dtmEdit = new DefaultTableModel(0, 0){
 
             @Override
@@ -430,16 +431,19 @@ public class Main extends javax.swing.JFrame {
         }
         
         
-        setTimer(true);
+        
     }
     private void setSelectedCampaignForRecords(int idx)
     {
         Campaign c = campaigns.get(idx);
         
-        selectedCampaignIdxRec = idx;
+        logger.debug("setSelectedCampaignForRecords idx: " + idx);
+        
+        selectedCampaignIdx = idx;
         List<ContactRecordModel> records = new ArrayList<>(); 
         try {
-            records = apiClient.getRecordsByCampaignId(c.getId());
+            records = apiClient.getRecordsByCampaignId(c.getId());   
+            
         } catch (Exception ex) {
             logger.error("setSelectedCampaignForRecords getRecordsByCampaignId Error : " + ex, ex); 
         }
@@ -450,7 +454,7 @@ public class Main extends javax.swing.JFrame {
     }
     private void getRecordsByCampaignIdAndStatus(StatusRecord status)
     {
-        Campaign c = campaigns.get(selectedCampaignIdxRec);
+        Campaign c = campaigns.get(selectedCampaignIdx);
                 
         List<ContactRecordModel> records = new ArrayList<>(); 
         try {
@@ -464,7 +468,7 @@ public class Main extends javax.swing.JFrame {
     }
     private void getRecordsByCampaignId()
     {
-        Campaign c = campaigns.get(selectedCampaignIdxRec);
+        Campaign c = campaigns.get(selectedCampaignIdx);
                 
         List<ContactRecordModel> records = new ArrayList<>(); 
         try {
@@ -618,9 +622,9 @@ public class Main extends javax.swing.JFrame {
     
     
     
-    private void setCampaigns(int idx, boolean auto)
+    private void setCampaigns(int idx, boolean auto, String source)
     {
-        logger.debug("setCampaigns idx: " + idx + " auto: " + auto) ;
+        logger.debug("setCampaigns idx: " + idx + " auto: " + auto + " source: " + source) ;
         try { 
                         
             campaigns = apiClient.getCampaigns();
@@ -639,8 +643,10 @@ public class Main extends javax.swing.JFrame {
                 campaignList.addElement(c.getName());                
             }
             
-            this.jListCampaigns.setModel((DefaultListModel) campaignList);
+            
+            this.jListCampaigns.setModel((DefaultListModel) campaignList);            
             this.jListCampaigns.setSelectedIndex(idx);
+                            
             if(!auto)
             {
                 this.jListCampaignsRec.setModel((DefaultListModel) campaignList);
@@ -1104,6 +1110,11 @@ public class Main extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        jTableRecords.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                jTableRecordsMousePressed(evt);
+            }
+        });
         jScrollPane7.setViewportView(jTableRecords);
 
         jButtonAllRecords.setText("ALL");
@@ -1449,9 +1460,6 @@ public class Main extends javax.swing.JFrame {
             csvFile.setFileName(f.getSelectedFile().getName());
             csvFile.setBody(body);
 
-            System.out.println(csvFile.getFileName());
-            System.out.println(csvFile.getBody());
-
             UploadFileResponse result = apiClient.uploadCsvFile(csvFile);
 
             if(!result.isUploaded())
@@ -1464,7 +1472,7 @@ public class Main extends javax.swing.JFrame {
             msgBoxOption("File is not uploaded, Please check logs for more information. Error\n " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);                       
         }
 
-        setSelectedCampaignForRecords(selectedCampaignIdxRec);
+        setSelectedCampaignForRecords(selectedCampaignIdx);
 
         Config.lastDirecotry = Tools.checkEndOfFolder(f.getSelectedFile().getParent());
         Config.saveConfigFile();
@@ -1492,7 +1500,7 @@ public class Main extends javax.swing.JFrame {
     }//GEN-LAST:event_jButtonActiveActionPerformed
 
     private void jButtonAllRecordsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonAllRecordsActionPerformed
-        setSelectedCampaignForRecords(selectedCampaignIdxRec);
+        setSelectedCampaignForRecords(selectedCampaignIdx);
         selectedFilter = 3;
         String query = jTextFilter.getText();
         if(!Tools.isEmpty(query))
@@ -1626,7 +1634,7 @@ public class Main extends javax.swing.JFrame {
     }//GEN-LAST:event_jButtonAddStrategyActionPerformed
 
     private void jButtonCampaignRefrechActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonCampaignRefrechActionPerformed
-        setCampaigns(selectedCampaignIdx, true);
+        setCampaigns(selectedCampaignIdx, true, "jButtonCampaignRefrechActionPerformed");
     }//GEN-LAST:event_jButtonCampaignRefrechActionPerformed
 
     private void jButtonStopStartActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonStopStartActionPerformed
@@ -1676,9 +1684,7 @@ public class Main extends javax.swing.JFrame {
                         fileChooser.setFileFilter(filter);                        
                         int userSelection = fileChooser.showSaveDialog(this);
  
-                        if (userSelection == JFileChooser.APPROVE_OPTION) {
-                            //File fileToSave = fileChooser.getSelectedFile();
-                            //System.out.println("Save as file: " + fileToSave.getAbsolutePath());
+                        if (userSelection == JFileChooser.APPROVE_OPTION) {                                                        
                             File outputFile = fileChooser.getSelectedFile();
                             try (FileOutputStream outputStream = new FileOutputStream(outputFile)) {                                                                            
                                 outputStream.write(bytes);
@@ -1711,7 +1717,7 @@ public class Main extends javax.swing.JFrame {
             }
         }
 
-        setCampaigns(selectedCampaignIdx, false);
+        setCampaigns(selectedCampaignIdx, false, "jButtonStopStartActionPerformed");
 
     }//GEN-LAST:event_jButtonStopStartActionPerformed
 
@@ -1745,7 +1751,7 @@ public class Main extends javax.swing.JFrame {
             }
         }
 
-        setCampaigns(selectedCampaignIdx, false);
+        setCampaigns(selectedCampaignIdx, false, "jButtonPauseActionPerformed");
 
     }//GEN-LAST:event_jButtonPauseActionPerformed
 
@@ -1769,7 +1775,7 @@ public class Main extends javax.swing.JFrame {
 
                 boolean ret = apiClient.deleteCampaign(campaign.getId());
                 logger.info("deleteCampaign ret : " + ret);
-                setCampaigns(0, false);
+                setCampaigns(0, false, "jButtonDeleteCampaignActionPerformed");
             }
         } catch (Exception ex) {
             logger.error("jButtonDeleteCampaignActionPerformed Error : " + ex, ex);
@@ -1819,7 +1825,7 @@ public class Main extends javax.swing.JFrame {
 
             int ret = apiClient.updateCampaign(campaign);
 
-            setCampaigns(selectedCampaignIdx, false);
+            setCampaigns(selectedCampaignIdx, false, "jButtonUpdateCampaignActionPerformed");
 
             logger.info("updaCampaign ret : " + ret);
 
@@ -1857,7 +1863,7 @@ public class Main extends javax.swing.JFrame {
             int ret = apiClient.addCampaign(campaign);
 
             logger.info("addCampaign ret : " + ret);
-            setCampaigns(campaigns.size(), false);
+            setCampaigns(campaigns.size(), false,"jButtonAddCampaignActionPerformed");
 
         } catch (Exception ex) {
             logger.error("jButtonAddCampaignActionPerformed Error : " + ex, ex);
@@ -1889,6 +1895,52 @@ public class Main extends javax.swing.JFrame {
         String query=jTextFilterCustomer.getText();
         filterCustomer(query);
     }//GEN-LAST:event_jTextFilterCustomerKeyReleased
+
+    private void jTableRecordsMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTableRecordsMousePressed
+        JTable table =(JTable) evt.getSource();
+        Point p = evt.getPoint();
+        
+        int row = jTableRecords.rowAtPoint(p);
+        int col = jTableRecords.columnAtPoint(p);
+
+        if ((row > -1 && row < jTableRecords.getRowCount()) && (col > -1 && col < jTableRecords.getColumnCount())) {
+
+            Long value = (Long)jTableRecords.getValueAt(row, 0);
+            
+            try { 
+                Map<String, String> map = apiClient.getContactRecordExtData(value);
+                JTable t = new JTable();               
+                t.setBorder(BorderFactory.createCompoundBorder());
+                
+                //t.setEnabled(false);                
+                
+                DefaultTableModel dtm = new DefaultTableModel(0, 0)
+                {
+                    @Override
+                    public boolean isCellEditable(int row, int column)
+                    {                            
+                        return false;
+                    }
+                };
+                
+                String[] columnNames = new String[] {"NAME", "VALUE"};
+                dtm.setColumnIdentifiers(columnNames);
+                
+
+                for (Map.Entry<String, String> entry : map.entrySet()) {                    
+                    dtm.addRow(new Object[] {entry.getKey(), entry.getValue()});
+                }
+                                                       
+                t.setModel(dtm);
+                                
+                JOptionPane.showMessageDialog(this, t,"Record Data", JOptionPane.PLAIN_MESSAGE);
+                                
+            } catch (Exception ex) {
+                logger.error("jTableRecordsMousePressed Error : " + ex, ex);
+                msgBoxOption("Problem with getting reocrd data, Error " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }            
+        }                                
+    }//GEN-LAST:event_jTableRecordsMousePressed
 
     
     private void setTimer(boolean status)

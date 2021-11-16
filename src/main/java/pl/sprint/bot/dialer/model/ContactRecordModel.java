@@ -6,12 +6,14 @@
 package pl.sprint.bot.dialer.model;
 
 import java.util.Map;
+import org.codehaus.jackson.annotate.JsonIgnoreProperties;
 
 
 /**
  *
  * @author Sławomir Kostrzewa
  */
+@JsonIgnoreProperties(ignoreUnknown=true)
 public class ContactRecordModel {
     private Long id;    
     private String status;    
@@ -69,6 +71,11 @@ public class ContactRecordModel {
 
     public void setExtdata(Map<String, String> extdata) {
         this.extdata = extdata;
+    }
+
+    @Override
+    public String toString() {
+        return "ContactRecordModel{" + "id=" + id + ", status=" + status + ", campaigName=" + campaigName + ", customer=" + customer + ", phoneModel=" + phoneModel + ", extdata=" + extdata + '}';
     }
 
    
