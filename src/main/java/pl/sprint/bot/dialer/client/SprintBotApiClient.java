@@ -108,6 +108,17 @@ public class SprintBotApiClient {
         return false;
         //return 0;
     }
+    public boolean deleteContactRecord(long id) throws IOException, Exception
+    {       
+        HttpsURLConnection connection = connection(Config.api + "/dialer/record/" + id, "DELETE", null);
+        int status = connection.getResponseCode();
+        connection.disconnect();
+        if(status == 200)
+            return true; 
+        
+        return false;
+        //return 0;
+    }
     public boolean startCampaign(long id) throws IOException, Exception
     {       
         HttpsURLConnection connection = connection(Config.api + "/dialer/campaign/start/" + id, "POST", null);

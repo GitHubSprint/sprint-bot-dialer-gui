@@ -542,8 +542,8 @@
             <DimensionLayout dim="1">
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" alignment="0" attributes="0">
-                      <Component id="jPanel7" max="32767" attributes="0"/>
-                      <EmptySpace max="-2" attributes="0"/>
+                      <Component id="jPanel7" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
                   </Group>
               </Group>
             </DimensionLayout>
@@ -561,50 +561,53 @@
               <Layout>
                 <DimensionLayout dim="0">
                   <Group type="103" groupAlignment="0" attributes="0">
-                      <Group type="102" alignment="0" attributes="0">
-                          <EmptySpace max="-2" attributes="0"/>
-                          <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                              <Component id="jButtonUpload" pref="155" max="32767" attributes="0"/>
-                              <Component id="jScrollPane6" max="32767" attributes="0"/>
-                          </Group>
+                      <Group type="102" attributes="0">
                           <EmptySpace max="-2" attributes="0"/>
                           <Group type="103" groupAlignment="0" attributes="0">
-                              <Component id="jScrollPane7" max="32767" attributes="0"/>
                               <Group type="102" attributes="0">
-                                  <Component id="jButtonAllRecords" min="-2" pref="100" max="-2" attributes="0"/>
+                                  <Component id="jScrollPane6" min="-2" pref="155" max="-2" attributes="0"/>
                                   <EmptySpace max="-2" attributes="0"/>
-                                  <Component id="jButtonActive" min="-2" pref="100" max="-2" attributes="0"/>
+                                  <Component id="jScrollPane7" max="32767" attributes="0"/>
+                              </Group>
+                              <Group type="102" attributes="0">
+                                  <Component id="jButtonUpload" min="-2" pref="155" max="-2" attributes="0"/>
                                   <EmptySpace max="-2" attributes="0"/>
-                                  <Component id="jButtonClosedRecords" min="-2" pref="100" max="-2" attributes="0"/>
+                                  <Component id="jButtonAllRecords" min="-2" pref="90" max="-2" attributes="0"/>
                                   <EmptySpace max="-2" attributes="0"/>
-                                  <Component id="jButtonWaitingRecords" min="-2" pref="100" max="-2" attributes="0"/>
+                                  <Component id="jButtonActive" min="-2" pref="90" max="-2" attributes="0"/>
                                   <EmptySpace max="-2" attributes="0"/>
-                                  <Component id="jButtonRefreshRecords" min="-2" pref="100" max="-2" attributes="0"/>
+                                  <Component id="jButtonClosedRecords" min="-2" pref="90" max="-2" attributes="0"/>
                                   <EmptySpace max="-2" attributes="0"/>
-                                  <Component id="jTextFilter" min="-2" pref="221" max="-2" attributes="0"/>
-                                  <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
+                                  <Component id="jButtonWaitingRecords" min="-2" pref="90" max="-2" attributes="0"/>
+                                  <EmptySpace max="-2" attributes="0"/>
+                                  <Component id="jButtonRefreshRecords" min="-2" pref="90" max="-2" attributes="0"/>
+                                  <EmptySpace max="32767" attributes="0"/>
+                                  <Component id="jButtonDelteRecord" min="-2" pref="90" max="-2" attributes="0"/>
+                                  <EmptySpace max="-2" attributes="0"/>
+                                  <Component id="jTextFilter" min="-2" pref="180" max="-2" attributes="0"/>
                               </Group>
                           </Group>
-                          <EmptySpace max="-2" attributes="0"/>
+                          <EmptySpace min="-2" pref="6" max="-2" attributes="0"/>
                       </Group>
                   </Group>
                 </DimensionLayout>
                 <DimensionLayout dim="1">
                   <Group type="103" groupAlignment="0" attributes="0">
                       <Group type="102" attributes="0">
-                          <Group type="103" groupAlignment="0" max="-2" attributes="0">
+                          <Group type="103" groupAlignment="0" attributes="0">
                               <Component id="jScrollPane7" pref="0" max="32767" attributes="0"/>
-                              <Component id="jScrollPane6" pref="272" max="32767" attributes="0"/>
+                              <Component id="jScrollPane6" pref="294" max="32767" attributes="0"/>
                           </Group>
-                          <EmptySpace pref="15" max="32767" attributes="0"/>
+                          <EmptySpace max="-2" attributes="0"/>
                           <Group type="103" groupAlignment="3" attributes="0">
+                              <Component id="jButtonUpload" alignment="3" min="-2" max="-2" attributes="0"/>
                               <Component id="jButtonAllRecords" alignment="3" min="-2" max="-2" attributes="0"/>
                               <Component id="jButtonActive" alignment="3" min="-2" max="-2" attributes="0"/>
                               <Component id="jButtonClosedRecords" alignment="3" min="-2" max="-2" attributes="0"/>
                               <Component id="jButtonWaitingRecords" alignment="3" min="-2" max="-2" attributes="0"/>
                               <Component id="jButtonRefreshRecords" alignment="3" min="-2" max="-2" attributes="0"/>
+                              <Component id="jButtonDelteRecord" alignment="3" min="-2" max="-2" attributes="0"/>
                               <Component id="jTextFilter" alignment="3" min="-2" max="-2" attributes="0"/>
-                              <Component id="jButtonUpload" alignment="3" min="-2" max="-2" attributes="0"/>
                           </Group>
                           <EmptySpace max="-2" attributes="0"/>
                       </Group>
@@ -714,6 +717,7 @@
                 </Component>
                 <Component class="javax.swing.JTextField" name="jTextFilter">
                   <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jTextFilterActionPerformed"/>
                     <EventHandler event="keyReleased" listener="java.awt.event.KeyListener" parameters="java.awt.event.KeyEvent" handler="jTextFilterKeyReleased"/>
                   </Events>
                 </Component>
@@ -739,6 +743,14 @@
                   </Properties>
                   <Events>
                     <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jButtonWaitingRecordsActionPerformed"/>
+                  </Events>
+                </Component>
+                <Component class="javax.swing.JButton" name="jButtonDelteRecord">
+                  <Properties>
+                    <Property name="text" type="java.lang.String" value="DELETE"/>
+                  </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jButtonDelteRecordActionPerformed"/>
                   </Events>
                 </Component>
               </SubComponents>
@@ -767,7 +779,7 @@
             <DimensionLayout dim="1">
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" alignment="0" attributes="0">
-                      <Component id="jScrollPane8" pref="297" max="32767" attributes="0"/>
+                      <Component id="jScrollPane8" pref="304" max="32767" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="jTextFilterPhoneInfo" min="-2" max="-2" attributes="0"/>
                   </Group>
@@ -852,7 +864,7 @@
             <DimensionLayout dim="1">
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" alignment="0" attributes="0">
-                      <Component id="jScrollPane9" pref="297" max="32767" attributes="0"/>
+                      <Component id="jScrollPane9" pref="304" max="32767" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="jTextFilterBilling" min="-2" max="-2" attributes="0"/>
                   </Group>
@@ -949,7 +961,7 @@
             <DimensionLayout dim="1">
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" alignment="0" attributes="0">
-                      <Component id="jScrollPane10" pref="297" max="32767" attributes="0"/>
+                      <Component id="jScrollPane10" pref="304" max="32767" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="jTextFilterCustomer" min="-2" max="-2" attributes="0"/>
                   </Group>

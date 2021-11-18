@@ -67,7 +67,7 @@ import pl.sprint.bot.dialer.model.UploadFileResponse;
 public class Main extends javax.swing.JFrame {
 
     
-    private final String VERSION = "1.0.6";
+    private final String VERSION = "1.0.7";
     
     private final Color defaultButtonColor;
     private final static org.slf4j.Logger logger = LoggerFactory.getLogger(Main.class); 
@@ -77,7 +77,7 @@ public class Main extends javax.swing.JFrame {
     private ClassLoader classloader = Thread.currentThread().getContextClassLoader();
     private int selectedCampaignIdx = -1;
     private int selectedStrategyIdx = -1;
-    //private int selectedCampaignIdxRec = 0;
+    private long selectedRecord = -1;
     private int selectedFilter = 3;
     private Timer timer;
     private Border defaultTableBorder;
@@ -96,7 +96,8 @@ public class Main extends javax.swing.JFrame {
         this.jListCampaigns.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         this.jListStrategies.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);        
         this.jListCampaignsRec.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        
+        this.jTableRecords.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        this.jButtonDelteRecord.setEnabled(false);
         
         this.jTableCampaignReadOnly.setEnabled(false);
         
@@ -122,7 +123,8 @@ public class Main extends javax.swing.JFrame {
                 
         
        ListSelectionListener listSelectionListenerCampaignsForRecords = new ListSelectionListener() {           
-            public void valueChanged(ListSelectionEvent listSelectionEvent) {              
+            public void valueChanged(ListSelectionEvent listSelectionEvent) { 
+              jButtonDelteRecord.setEnabled(false);
               boolean adjust = listSelectionEvent.getValueIsAdjusting();              
               if (!adjust) {
                 JList list = (JList) listSelectionEvent.getSource();
@@ -164,71 +166,73 @@ public class Main extends javax.swing.JFrame {
          
         ChangeListener changeListener = new ChangeListener() 
         {
-           public void stateChanged(ChangeEvent changeEvent) {
-             JTabbedPane sourceTabbedPane = (JTabbedPane) changeEvent.getSource();
-             int index = sourceTabbedPane.getSelectedIndex();             
+           public void stateChanged(ChangeEvent changeEvent) 
+           {
+                jButtonDelteRecord.setEnabled(false);         
+                JTabbedPane sourceTabbedPane = (JTabbedPane) changeEvent.getSource();
+                int index = sourceTabbedPane.getSelectedIndex();             
 
-           logger.debug("selectedCampaignIdx: " + selectedCampaignIdx);
-            if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Campaign"))
-            {
-                setTimer(true);     
-                setCampaigns(selectedCampaignIdx, true, "JTabbedPane - Campaign");
+                logger.debug("selectedCampaignIdx: " + selectedCampaignIdx);
+                if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Campaign"))
+                {
+                    setTimer(true);     
+                    setCampaigns(selectedCampaignIdx, true, "JTabbedPane - Campaign");
+                }
+                else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Record"))
+                 {
+                     try {                      
+                         campaigns = apiClient.getCampaigns();                     
+                         setTimer(false);
+                         setCampaigns(selectedCampaignIdx, false, "JTabbedPane - Record");
+                     } catch (Exception ex) {
+                         logger.error("changeListener getCampaigns Error : " + ex, ex);
+                     }                 
+                 }
+                 else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("PhoneInfo"))
+                 {
+                     List<PhoneInfo> infos = new ArrayList<>(); 
+                     try {
+                         infos = apiClient.getAllPhoneInfos();
+                         setTimer(false);
+                     } catch (Exception ex) {
+                         logger.error("changeListener getAllPhoneInfos Error : " + ex, ex);
+                         JOptionPane.showMessageDialog(null, "Problem with getting PhoneInfo error: " + ex.getMessage());
+                     }
+                     updatePhoneInfoTable(infos);
+                 }
+                 else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Billing"))
+                 {
+                     List<Billing> billings = new ArrayList<>(); 
+                     try {
+                         billings = apiClient.getAllBillings();
+                         setTimer(false);
+                     } catch (Exception ex) {
+                         logger.error("changeListener getAllBillings Error : " + ex, ex);
+                         JOptionPane.showMessageDialog(null, "Problem with getting getAllBillings error: " + ex.getMessage());
+                     }
+                     updateBillingTable(billings);
+                 }
+                 else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Customer"))
+                 {
+                     List<Customer> customer = new ArrayList<>(); 
+                     try {
+                         customer = apiClient.getCustomers();
+                        setTimer(false);
+                     } catch (Exception ex) {
+                         logger.error("changeListener getCustomers Error : " + ex, ex);
+                         JOptionPane.showMessageDialog(null, "Problem with getting getCustomers error: " + ex.getMessage());
+                     }
+                     updateCustomerTable(customer);
+                 }
             }
-            else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Record"))
-             {
-                 try {                      
-                     campaigns = apiClient.getCampaigns();                     
-                     setTimer(false);
-                     setCampaigns(selectedCampaignIdx, false, "JTabbedPane - Record");
-                 } catch (Exception ex) {
-                     logger.error("changeListener getCampaigns Error : " + ex, ex);
-                 }                 
-             }
-             else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("PhoneInfo"))
-             {
-                 List<PhoneInfo> infos = new ArrayList<>(); 
-                 try {
-                     infos = apiClient.getAllPhoneInfos();
-                     setTimer(false);
-                 } catch (Exception ex) {
-                     logger.error("changeListener getAllPhoneInfos Error : " + ex, ex);
-                     JOptionPane.showMessageDialog(null, "Problem with getting PhoneInfo error: " + ex.getMessage());
-                 }
-                 updatePhoneInfoTable(infos);
-             }
-             else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Billing"))
-             {
-                 List<Billing> billings = new ArrayList<>(); 
-                 try {
-                     billings = apiClient.getAllBillings();
-                     setTimer(false);
-                 } catch (Exception ex) {
-                     logger.error("changeListener getAllBillings Error : " + ex, ex);
-                     JOptionPane.showMessageDialog(null, "Problem with getting getAllBillings error: " + ex.getMessage());
-                 }
-                 updateBillingTable(billings);
-             }
-             else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Customer"))
-             {
-                 List<Customer> customer = new ArrayList<>(); 
-                 try {
-                     customer = apiClient.getCustomers();
-                    setTimer(false);
-                 } catch (Exception ex) {
-                     logger.error("changeListener getCustomers Error : " + ex, ex);
-                     JOptionPane.showMessageDialog(null, "Problem with getting getCustomers error: " + ex.getMessage());
-                 }
-                 updateCustomerTable(customer);
-             }
-           }
          };
-         this.jTabbedPaneMain.addChangeListener(changeListener);
+         this.jTabbedPaneMain.addChangeListener(changeListener);                                   
          
- 
         defaultTableBorder = jTableCampaignEditable.getBorder(); 
         defaultButtonColor = jButtonCampaignRefrech.getBackground(); 
                 
-         this.setTitle("Sprint Dialer Client v." + VERSION);
+        this.setTitle("Sprint Dialer Client v." + VERSION);
+        
                                 
     }
         
@@ -782,6 +786,7 @@ public class Main extends javax.swing.JFrame {
         jButtonUpload = new javax.swing.JButton();
         jButtonRefreshRecords = new javax.swing.JButton();
         jButtonWaitingRecords = new javax.swing.JButton();
+        jButtonDelteRecord = new javax.swing.JButton();
         jPanel8 = new javax.swing.JPanel();
         jTextFilterPhoneInfo = new javax.swing.JTextField();
         jScrollPane8 = new javax.swing.JScrollPane();
@@ -1138,6 +1143,11 @@ public class Main extends javax.swing.JFrame {
             }
         });
 
+        jTextFilter.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jTextFilterActionPerformed(evt);
+            }
+        });
         jTextFilter.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyReleased(java.awt.event.KeyEvent evt) {
                 jTextFilterKeyReleased(evt);
@@ -1165,48 +1175,58 @@ public class Main extends javax.swing.JFrame {
             }
         });
 
+        jButtonDelteRecord.setText("DELETE");
+        jButtonDelteRecord.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButtonDelteRecordActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
         jPanel7.setLayout(jPanel7Layout);
         jPanel7Layout.setHorizontalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel7Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jButtonUpload, javax.swing.GroupLayout.DEFAULT_SIZE, 155, Short.MAX_VALUE)
-                    .addComponent(jScrollPane6))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane7)
                     .addGroup(jPanel7Layout.createSequentialGroup()
-                        .addComponent(jButtonAllRecords, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jScrollPane6, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButtonActive, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jScrollPane7))
+                    .addGroup(jPanel7Layout.createSequentialGroup()
+                        .addComponent(jButtonUpload, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButtonClosedRecords, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jButtonAllRecords, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButtonWaitingRecords, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jButtonActive, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButtonRefreshRecords, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jButtonClosedRecords, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jTextFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 221, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE)))
-                .addContainerGap())
+                        .addComponent(jButtonWaitingRecords, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButtonRefreshRecords, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jButtonDelteRecord, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(6, 6, 6))
         );
         jPanel7Layout.setVerticalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel7Layout.createSequentialGroup()
-                .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane7, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                    .addComponent(jScrollPane6, javax.swing.GroupLayout.DEFAULT_SIZE, 272, Short.MAX_VALUE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 15, Short.MAX_VALUE)
+                    .addComponent(jScrollPane6, javax.swing.GroupLayout.DEFAULT_SIZE, 294, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButtonUpload)
                     .addComponent(jButtonAllRecords)
                     .addComponent(jButtonActive)
                     .addComponent(jButtonClosedRecords)
                     .addComponent(jButtonWaitingRecords)
                     .addComponent(jButtonRefreshRecords)
-                    .addComponent(jTextFilter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButtonUpload))
+                    .addComponent(jButtonDelteRecord)
+                    .addComponent(jTextFilter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap())
         );
 
@@ -1219,8 +1239,8 @@ public class Main extends javax.swing.JFrame {
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel4Layout.createSequentialGroup()
-                .addComponent(jPanel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addContainerGap())
+                .addComponent(jPanel7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
 
         jTabbedPaneMain.addTab("Record", jPanel4);
@@ -1271,7 +1291,7 @@ public class Main extends javax.swing.JFrame {
         jPanel8Layout.setVerticalGroup(
             jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel8Layout.createSequentialGroup()
-                .addComponent(jScrollPane8, javax.swing.GroupLayout.DEFAULT_SIZE, 297, Short.MAX_VALUE)
+                .addComponent(jScrollPane8, javax.swing.GroupLayout.DEFAULT_SIZE, 304, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jTextFilterPhoneInfo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
@@ -1326,7 +1346,7 @@ public class Main extends javax.swing.JFrame {
         jPanel9Layout.setVerticalGroup(
             jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel9Layout.createSequentialGroup()
-                .addComponent(jScrollPane9, javax.swing.GroupLayout.DEFAULT_SIZE, 297, Short.MAX_VALUE)
+                .addComponent(jScrollPane9, javax.swing.GroupLayout.DEFAULT_SIZE, 304, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jTextFilterBilling, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
@@ -1380,7 +1400,7 @@ public class Main extends javax.swing.JFrame {
         jPanel10Layout.setVerticalGroup(
             jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel10Layout.createSequentialGroup()
-                .addComponent(jScrollPane10, javax.swing.GroupLayout.DEFAULT_SIZE, 297, Short.MAX_VALUE)
+                .addComponent(jScrollPane10, javax.swing.GroupLayout.DEFAULT_SIZE, 304, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jTextFilterCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
@@ -1413,6 +1433,7 @@ public class Main extends javax.swing.JFrame {
         String query = jTextFilter.getText();
         if(!Tools.isEmpty(query))
         filter(query);
+        jButtonDelteRecord.setEnabled(false);
     }//GEN-LAST:event_jButtonWaitingRecordsActionPerformed
 
     private void jButtonRefreshRecordsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonRefreshRecordsActionPerformed
@@ -1435,10 +1456,11 @@ public class Main extends javax.swing.JFrame {
         String query = jTextFilter.getText();
         if(!Tools.isEmpty(query))
         filter(query);
+        jButtonDelteRecord.setEnabled(false);
     }//GEN-LAST:event_jButtonRefreshRecordsActionPerformed
 
     private void jButtonUploadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonUploadActionPerformed
-
+        jButtonDelteRecord.setEnabled(false);
         JFileChooser f = new JFileChooser();
 
         File ff = new File(Config.lastDirecotry);
@@ -1478,17 +1500,13 @@ public class Main extends javax.swing.JFrame {
         Config.saveConfigFile();
     }//GEN-LAST:event_jButtonUploadActionPerformed
 
-    private void jTextFilterKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jTextFilterKeyReleased
-        String query=jTextFilter.getText().toUpperCase();
-        filter(query);
-    }//GEN-LAST:event_jTextFilterKeyReleased
-
     private void jButtonClosedRecordsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonClosedRecordsActionPerformed
         getRecordsByCampaignIdAndStatus(StatusRecord.CLOSE);
         selectedFilter = StatusRecord.CLOSE.getValue();
         String query = jTextFilter.getText();
         if(!Tools.isEmpty(query))
         filter(query);
+        jButtonDelteRecord.setEnabled(false);
     }//GEN-LAST:event_jButtonClosedRecordsActionPerformed
 
     private void jButtonActiveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonActiveActionPerformed
@@ -1497,6 +1515,7 @@ public class Main extends javax.swing.JFrame {
         String query = jTextFilter.getText();
         if(!Tools.isEmpty(query))
         filter(query);
+        jButtonDelteRecord.setEnabled(false);
     }//GEN-LAST:event_jButtonActiveActionPerformed
 
     private void jButtonAllRecordsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonAllRecordsActionPerformed
@@ -1505,6 +1524,7 @@ public class Main extends javax.swing.JFrame {
         String query = jTextFilter.getText();
         if(!Tools.isEmpty(query))
         filter(query);
+        jButtonDelteRecord.setEnabled(false);
     }//GEN-LAST:event_jButtonAllRecordsActionPerformed
 
     private void jButtonStrategyRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonStrategyRefreshActionPerformed
@@ -1903,10 +1923,12 @@ public class Main extends javax.swing.JFrame {
         int row = jTableRecords.rowAtPoint(p);
         int col = jTableRecords.columnAtPoint(p);
 
-        if ((row > -1 && row < jTableRecords.getRowCount()) && (col > -1 && col < jTableRecords.getColumnCount())) {
-
+        if ((row > -1 && row < jTableRecords.getRowCount()) && (col > -1 && col < jTableRecords.getColumnCount())) 
+        {
+            this.jButtonDelteRecord.setEnabled(true);           
             Long value = (Long)jTableRecords.getValueAt(row, 0);
-            
+           
+            this.selectedRecord = value; 
             try { 
                 Map<String, String> map = apiClient.getContactRecordExtData(value);
                 JTable t = new JTable();               
@@ -1939,8 +1961,37 @@ public class Main extends javax.swing.JFrame {
                 logger.error("jTableRecordsMousePressed Error : " + ex, ex);
                 msgBoxOption("Problem with getting reocrd data, Error " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }            
-        }                                
+        }                
     }//GEN-LAST:event_jTableRecordsMousePressed
+
+    private void jButtonDelteRecordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonDelteRecordActionPerformed
+        if(selectedRecord > 0)
+        {
+            
+            try 
+            {                
+                if(!apiClient.deleteContactRecord(selectedRecord))
+                {
+                    msgBoxOption("Record not deleted!", "Delete Reord", JOptionPane.WARNING_MESSAGE);
+                }
+            } catch (Exception e) {
+                msgBoxOption("Record not deleted!\n" + e.getMessage(), "Delete Reord", JOptionPane.ERROR_MESSAGE);
+            }
+            
+            jButtonRefreshRecordsActionPerformed(evt);
+        }
+        jButtonDelteRecord.setEnabled(false);
+    }//GEN-LAST:event_jButtonDelteRecordActionPerformed
+
+    private void jTextFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextFilterActionPerformed
+        jButtonDelteRecord.setEnabled(false);
+    }//GEN-LAST:event_jTextFilterActionPerformed
+
+    private void jTextFilterKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jTextFilterKeyReleased
+        String query=jTextFilter.getText().toUpperCase();
+        filter(query);
+        jButtonDelteRecord.setEnabled(false);
+    }//GEN-LAST:event_jTextFilterKeyReleased
 
     
     private void setTimer(boolean status)
@@ -2010,6 +2061,7 @@ public class Main extends javax.swing.JFrame {
     private javax.swing.JButton jButtonCampaignRefrech;
     private javax.swing.JButton jButtonClosedRecords;
     private javax.swing.JButton jButtonDeleteCampaign;
+    private javax.swing.JButton jButtonDelteRecord;
     private javax.swing.JButton jButtonPause;
     private javax.swing.JButton jButtonRefreshRecords;
     private javax.swing.JButton jButtonStopStart;
