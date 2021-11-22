@@ -67,7 +67,7 @@ import pl.sprint.bot.dialer.model.UploadFileResponse;
 public class Main extends javax.swing.JFrame {
 
     
-    private final String VERSION = "1.0.7";
+    private final String VERSION = "1.0.8";
     
     private final Color defaultButtonColor;
     private final static org.slf4j.Logger logger = LoggerFactory.getLogger(Main.class); 
@@ -179,14 +179,25 @@ public class Main extends javax.swing.JFrame {
                     setCampaigns(selectedCampaignIdx, true, "JTabbedPane - Campaign");
                 }
                 else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Record"))
-                 {
-                     try {                      
-                         campaigns = apiClient.getCampaigns();                     
-                         setTimer(false);
-                         setCampaigns(selectedCampaignIdx, false, "JTabbedPane - Record");
-                     } catch (Exception ex) {
-                         logger.error("changeListener getCampaigns Error : " + ex, ex);
-                     }                 
+                {
+                    try 
+                    {                      
+                        campaigns = apiClient.getCampaigns();                     
+                        setTimer(false);
+                        setCampaigns(selectedCampaignIdx, false, "JTabbedPane - Record");                         
+                    } 
+                    catch (TokenExpiredException tex)
+                    {
+                        logger.error("setCampaigns Error : " + tex, tex);
+
+                        Config.token = apiClient.serverLogin(
+                                Base64Coder.strdecoder(Config.lastUser)
+                                ,Tools.passwDecoder(Config.password));                         
+
+                    } 
+                    catch (Exception ex) {
+                        logger.error("changeListener getCampaigns Error : " + ex, ex);
+                    }                 
                  }
                  else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("PhoneInfo"))
                  {

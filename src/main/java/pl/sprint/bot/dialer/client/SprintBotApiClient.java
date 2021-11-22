@@ -228,16 +228,19 @@ public class SprintBotApiClient {
         //throw new TokenExpiredException("Token Expired"); 
                                 
         HttpsURLConnection connection = connection(Config.api + "/dialer/campaign", "GET", null);
-        Campaign[] result;
-        try (InputStream responseStream = connection.getInputStream()) {
-            int status = connection.getResponseCode();
-            logger.info("getCampaigns status: " + status);
-            if(status == 403 || status == 500)
+        
+        int status = connection.getResponseCode();
+        logger.info("getCampaigns status: " + status); 
+        if(status == 403 || status == 500)
                 throw new TokenExpiredException("Token Expired"); 
+                
+        Campaign[] result ;
+        try (InputStream responseStream = connection.getInputStream()) {            
+                       
             
             ObjectMapper mapper = new ObjectMapper();
             result = mapper.readValue(responseStream, Campaign[].class);            
-        }
+        }        
         connection.disconnect();
                                 
         return Arrays.asList(result);
