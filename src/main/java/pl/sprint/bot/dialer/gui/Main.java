@@ -67,7 +67,7 @@ import pl.sprint.bot.dialer.model.UploadFileResponse;
 public class Main extends javax.swing.JFrame {
 
     
-    private final String VERSION = "1.0.8";
+    private final String VERSION = "1.0.9";
     
     private final Color defaultButtonColor;
     private final static org.slf4j.Logger logger = LoggerFactory.getLogger(Main.class); 
@@ -1490,7 +1490,12 @@ public class Main extends javax.swing.JFrame {
 
             String body = Base64Coder.encoder(f.getSelectedFile().toPath().toString());
 
-            csvFile.setFileName(f.getSelectedFile().getName());
+            
+            String fileName = f.getSelectedFile().getName(); 
+            
+            
+            
+            csvFile.setFileName(Tools.unaccent(fileName));
             csvFile.setBody(body);
 
             UploadFileResponse result = apiClient.uploadCsvFile(csvFile);

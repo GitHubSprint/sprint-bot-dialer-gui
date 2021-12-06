@@ -6,6 +6,7 @@
 package pl.sprint.bot.dialer.client;
 
 import java.text.DateFormat;
+import java.text.Normalizer;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import pl.sprint.bot.dialer.model.StatusRecord;
@@ -16,6 +17,25 @@ import pl.sprint.bot.dialer.model.StatusRecord;
  */
 public class Tools {
     private final static String SALT = "NTQ1NGFzZGFzVVVVVWFvc2hkYXNoZHBwdXkqKioqKioqNTY1NjU287Nk5lRUYmtrYWpzZGJUb01vv2VPS0tPTmllVGFrOTk4NjctMTIzMTIzMTEyMzAzLTU5Mi0tNjY1Ng=="; 
+    
+    
+    public static String unaccent(String src) 
+    {
+        String temp = src;
+        if(src==null)
+            return null;
+        
+        
+       temp = Normalizer
+               .normalize(src.replaceAll("[łŁ]", "l"), Normalizer.Form.NFD)
+               .replaceAll("[^\\p{ASCII}]", "")
+               .replaceAll("[?!@#$%^&*()]", "")
+                         
+               .replaceAll("\\s","");
+                             
+        return temp;
+    } 
+    
     
     public static boolean isEmpty(String s)
     {
