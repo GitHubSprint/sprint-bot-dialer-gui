@@ -14,7 +14,8 @@ public enum StatusRecord {
     
     ACTIVE(0),
     WAIT(1),    
-    CLOSE(2);
+    CLOSE(2),
+    DOWNLOAD(3);
     
     private final int value;
 

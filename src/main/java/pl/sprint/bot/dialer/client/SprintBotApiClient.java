@@ -231,7 +231,7 @@ public class SprintBotApiClient {
         
         int status = connection.getResponseCode();
         logger.info("getCampaigns status: " + status); 
-        if(status == 403 || status == 500)
+        if(status == 403 || status == 500 || status == 401)
                 throw new TokenExpiredException("Token Expired"); 
                 
         Campaign[] result ;
