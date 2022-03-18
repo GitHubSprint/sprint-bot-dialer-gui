@@ -23,6 +23,7 @@ import javax.net.ssl.SSLSession;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 import org.codehaus.jackson.map.ObjectMapper;
+import org.codehaus.jackson.type.TypeReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pl.sprint.bot.dialer.model.Billing;
@@ -268,7 +269,11 @@ public class SprintBotApiClient {
         Map<String, String> result;
         try (InputStream responseStream = connection.getInputStream()) {
             ObjectMapper mapper = new ObjectMapper();
-            result = mapper.readValue(responseStream, HashMap.class);
+            //result = mapper.readValue(responseStream, HashMap.class);
+            
+            TypeReference<HashMap<String, String>> typeRef = new TypeReference<HashMap<String, String>>() {};
+            result = mapper.readValue(responseStream, typeRef);
+            
         }
         connection.disconnect();        
         return result;
