@@ -39,4 +39,5 @@ hs_err_pid*
 /.nb-gradle/
 build/
 /target
+/.idea
 
