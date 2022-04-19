@@ -46,6 +46,8 @@ public class Tools {
     
     public static String formatDate(String date)
     {
+        if(date == null)
+            return null;
         DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");  
         LocalDateTime dateTime = LocalDateTime.parse(date);
         

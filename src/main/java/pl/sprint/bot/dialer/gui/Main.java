@@ -1839,7 +1839,7 @@ public class Main extends javax.swing.JFrame {
             campaign.setDnis((String)jTableCampaignEditable.getModel().getValueAt(6, col_index));
 
             boolean ignoreDnc = Tools.castObjToBool(jTableCampaignEditable.getModel().getValueAt(7, col_index));
-            campaign.setIgnoreDnc(ignoreDnc);
+            campaign.setIgnoreDNC(ignoreDnc);
             campaign.setDescription((String)jTableCampaignEditable.getModel().getValueAt(8, col_index));
 
             String strategyName = (String)jTableCampaignEditable.getModel().getValueAt(9, col_index);
