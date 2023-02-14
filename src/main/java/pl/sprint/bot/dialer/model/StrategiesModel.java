@@ -23,6 +23,15 @@ public class StrategiesModel {
     private StrategyModel strategy_VOICEMAIL; 
     private StrategyModel strategy_ERROR; 
     private StrategyModel strategy_DNC; 
+    private StrategyModel strategy_EMPTY;
+
+    public StrategyModel getStrategy_EMPTY() {
+        return strategy_EMPTY;
+    }
+
+    public void setStrategy_EMPTY(StrategyModel strategy_EMPTY) {
+        this.strategy_EMPTY = strategy_EMPTY;
+    }
 
     public String getName() {
         return name;

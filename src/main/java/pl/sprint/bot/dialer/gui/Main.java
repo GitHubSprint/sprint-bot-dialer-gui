@@ -327,6 +327,13 @@ public class Main extends javax.swing.JFrame {
                 s.getStrategy_DNC().getInteraction(),
                 s.getStrategy_DNC().getRecordStatus(),
             });
+            dtm.addRow(new Object[] 
+            {
+                "EMPTY", 
+                s.getStrategy_EMPTY().getIterance(),
+                s.getStrategy_EMPTY().getInteraction(),
+                s.getStrategy_EMPTY().getRecordStatus(),
+            });
             
             
             
@@ -1626,6 +1633,12 @@ public class Main extends javax.swing.JFrame {
             Tools.castObjToInt(jTableStrategy.getModel().getValueAt(7, 2)),
             Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(7, 3)));
         model.setStrategy_DNC(strategy_DNC);
+        
+        StrategyModel strategy_EMPTY = new StrategyModel(
+            Tools.castObjToInt(jTableStrategy.getModel().getValueAt(8, 1)),
+            Tools.castObjToInt(jTableStrategy.getModel().getValueAt(8, 2)),
+            Tools.castObjToStatusRecord(jTableStrategy.getModel().getValueAt(8, 3)));
+        model.setStrategy_EMPTY(strategy_EMPTY);
 
         try {
 
