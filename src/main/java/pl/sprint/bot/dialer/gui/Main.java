@@ -68,7 +68,7 @@ import pl.sprint.bot.dialer.model.UploadFileResponse;
 public class Main extends javax.swing.JFrame {
 
     
-    private final String VERSION = "1.0.10";
+    private final String VERSION = "1.0.11";
     
     private final Color defaultButtonColor;
     private final static org.slf4j.Logger logger = LoggerFactory.getLogger(Main.class); 
