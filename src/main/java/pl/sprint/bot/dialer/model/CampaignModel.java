@@ -54,6 +54,27 @@ public class CampaignModel {
     private boolean ignoreDNC;
     
     private String generalTransferNo; 
+    
+    private String sortBy;
+    private String sortDir;
+
+    public String getSortBy() {
+        return sortBy;
+    }
+
+    public void setSortBy(String sortBy) {
+        this.sortBy = sortBy;
+    }
+
+    public String getSortDir() {
+        return sortDir;
+    }
+
+    public void setSortDir(String sortDir) {
+        this.sortDir = sortDir;
+    }
+
+    
 
     public String getGeneralTransferNo() {
         return generalTransferNo;
