@@ -420,8 +420,8 @@ public class Main extends javax.swing.JFrame {
         dtmEdit.setColumnIdentifiers(columnNames);
         
         dtmEdit.addRow(new Object[] {"BOTNAME", c.getBotname()});
-        dtmEdit.addRow(new Object[] {"START CAMPAIGN", Tools.formatDate(c.getStartCampaign())});
-        dtmEdit.addRow(new Object[] {"STOP CAMPAIGN", Tools.formatDate(c.getStopCampaign())});
+        dtmEdit.addRow(new Object[] {"START CAMPAIGN", (c.getStartCampaign())});
+        dtmEdit.addRow(new Object[] {"STOP CAMPAIGN", (c.getStopCampaign())});
         dtmEdit.addRow(new Object[] {"START TIME", c.getStarttime()});
         dtmEdit.addRow(new Object[] {"STOP TIME", c.getEndtime()});
         dtmEdit.addRow(new Object[] {"CHANNELS", c.getChannels()});
@@ -1843,22 +1843,9 @@ public class Main extends javax.swing.JFrame {
             int col_index = 1;
 
             campaign.setName(campaigns.get(selectedCampaignIdx).getName());
-            campaign.setBotname((String)jTableCampaignEditable.getModel().getValueAt(0, col_index));
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-
-            String startDate = (String) jTableCampaignEditable.getModel().getValueAt(1, col_index);          
-            
-            if(startDate != null && !startDate.isEmpty()) {
-                LocalDateTime start = LocalDateTime.parse(startDate, formatter);
-                campaign.setStartCampaign(start.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
-            }
-            
-            String endDate = (String) jTableCampaignEditable.getModel().getValueAt(2, col_index);
-            
-            if(endDate != null && !endDate.isEmpty()){
-                LocalDateTime end = LocalDateTime.parse(endDate, formatter);
-                campaign.setStopCampaign(end.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
-            }
+            campaign.setBotname((String)jTableCampaignEditable.getModel().getValueAt(0, col_index));                           
+            campaign.setStartCampaign((String) jTableCampaignEditable.getModel().getValueAt(1, col_index));
+            campaign.setStopCampaign((String) jTableCampaignEditable.getModel().getValueAt(2, col_index));                       
                                    
             campaign.setStarttime((String)jTableCampaignEditable.getModel().getValueAt(3, col_index));
             campaign.setEndtime((String)jTableCampaignEditable.getModel().getValueAt(4, col_index));
