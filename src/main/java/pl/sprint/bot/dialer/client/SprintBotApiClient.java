@@ -236,9 +236,7 @@ public class SprintBotApiClient {
                 throw new TokenExpiredException("Token Expired"); 
                 
         Campaign[] result ;
-        try (InputStream responseStream = connection.getInputStream()) {            
-                       
-            
+        try (InputStream responseStream = connection.getInputStream()) {                                               
             ObjectMapper mapper = new ObjectMapper();
             result = mapper.readValue(responseStream, Campaign[].class);            
         }        

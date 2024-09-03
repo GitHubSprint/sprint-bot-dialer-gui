@@ -16,6 +16,7 @@ import java.awt.event.MouseListener;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -349,8 +350,7 @@ public class Main extends javax.swing.JFrame {
         
     }
     
-    private void setSelectedCampaign(int idx)
-    {
+    private void setSelectedCampaign(int idx){
         Campaign c = campaigns.get(idx);
         
         selectedCampaignIdx = idx;
@@ -657,16 +657,14 @@ public class Main extends javax.swing.JFrame {
             campaigns = apiClient.getCampaigns();
             DefaultListModel campaignList = new DefaultListModel();
             
-            if(campaigns.isEmpty())
-            {
+            if(campaigns.isEmpty()){
                 this.jListCampaigns.setModel((DefaultListModel) campaignList);
                 this.jListCampaignsRec.setModel((DefaultListModel) campaignList);
                 return;
             }
             
                         
-            for(Campaign c: campaigns)
-            {
+            for(Campaign c: campaigns){
                 campaignList.addElement(c.getName());                
             }
             
@@ -1846,9 +1844,22 @@ public class Main extends javax.swing.JFrame {
 
             campaign.setName(campaigns.get(selectedCampaignIdx).getName());
             campaign.setBotname((String)jTableCampaignEditable.getModel().getValueAt(0, col_index));
-            campaign.setStartCampaign((String)jTableCampaignEditable.getModel().getValueAt(1, col_index));
-            campaign.setStopCampaign((String)jTableCampaignEditable.getModel().getValueAt(2, col_index));
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
+            String startDate = (String) jTableCampaignEditable.getModel().getValueAt(1, col_index);          
+            
+            if(startDate != null && !startDate.isEmpty()) {
+                LocalDateTime start = LocalDateTime.parse(startDate, formatter);
+                campaign.setStartCampaign(start.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+            }
+            
+            String endDate = (String) jTableCampaignEditable.getModel().getValueAt(2, col_index);
+            
+            if(endDate != null && !endDate.isEmpty()){
+                LocalDateTime end = LocalDateTime.parse(endDate, formatter);
+                campaign.setStopCampaign(end.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+            }
+                                   
             campaign.setStarttime((String)jTableCampaignEditable.getModel().getValueAt(3, col_index));
             campaign.setEndtime((String)jTableCampaignEditable.getModel().getValueAt(4, col_index));
 
@@ -1920,9 +1931,9 @@ public class Main extends javax.swing.JFrame {
             campaign.setDnis("000000000");
             campaign.setEndtime("20:00");
             campaign.setName(cname);
-            campaign.setStartCampaign(Tools.formatDate(ldt));
+            campaign.setStartCampaign(ldt.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
             campaign.setStarttime("08:00");
-            campaign.setStopCampaign(Tools.formatDate(ldt.plusDays(1)));
+            campaign.setStopCampaign(ldt.plusDays(1).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
             campaign.setStrategyName("default");
             campaign.setGeneralTransferNo("0000");
 
