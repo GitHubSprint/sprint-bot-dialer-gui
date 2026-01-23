@@ -84,6 +84,8 @@ public class Main extends javax.swing.JFrame {
     private Timer timer;
     private Border defaultTableBorder;
     private Point hintCell;
+    
+    public static final String DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm";
     /**
      * Creates new form Main
      */
@@ -1902,11 +1904,15 @@ public class Main extends javax.swing.JFrame {
 
     private void jButtonAddCampaignActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonAddCampaignActionPerformed
         String cname = JOptionPane.showInputDialog("Enter Campaign name","");
+        
+        logger.info("addCampaign name: " + cname);
 
         if(Tools.isEmpty(cname))
             return;
 
         LocalDateTime ldt = LocalDateTime.now();
+        
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_TIME_FORMAT);
 
         CampaignModel campaign = new CampaignModel();
 
@@ -1918,9 +1924,9 @@ public class Main extends javax.swing.JFrame {
             campaign.setDnis("000000000");
             campaign.setEndtime("20:00");
             campaign.setName(cname);
-            campaign.setStartCampaign(ldt.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+            campaign.setStartCampaign(ldt.format(formatter));
             campaign.setStarttime("08:00");
-            campaign.setStopCampaign(ldt.plusDays(1).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+            campaign.setStopCampaign(ldt.plusDays(1).format(formatter));
             campaign.setStrategyName("default");
             campaign.setGeneralTransferNo("0000");
 
