@@ -11,8 +11,7 @@ package pl.sprint.bot.dialer.model;
  * @author Sławomir Kostrzewa
  */
 
-public class Campaign 
-{
+public class Campaign {
     
     private Long id;
     
@@ -53,9 +52,21 @@ public class Campaign
         
     private String strategyName; 
     
+    private Long maxRecordLifeMinutes;
+    
     private String generalTransferNo; 
     private String sortBy;
     private String sortDir;
+
+    public Long getMaxRecordLifeMinutes() {
+        return maxRecordLifeMinutes;
+    }
+
+    public void setMaxRecordLifeMinutes(Long maxRecordLifeMinutes) {
+        this.maxRecordLifeMinutes = maxRecordLifeMinutes;
+    }
+    
+    
 
     public String getSortBy() {
         return sortBy;

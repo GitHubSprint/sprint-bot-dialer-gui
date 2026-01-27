@@ -69,7 +69,7 @@ import pl.sprint.bot.dialer.model.UploadFileResponse;
 public class Main extends javax.swing.JFrame {
 
     
-    private final String VERSION = "1.0.11";
+    private final String VERSION = "1.0.12";
     
     private final Color defaultButtonColor;
     private final static org.slf4j.Logger logger = LoggerFactory.getLogger(Main.class); 
@@ -89,8 +89,7 @@ public class Main extends javax.swing.JFrame {
     /**
      * Creates new form Main
      */
-    public Main() 
-    {
+    public Main() {
         initComponents();
         
         ImageIcon img = new ImageIcon(classloader.getResource("logo.png"));
