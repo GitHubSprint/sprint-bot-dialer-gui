@@ -68,6 +68,18 @@ public class Tools {
         else 
             return Integer.valueOf((String) in);               
     }
+    
+    
+    public static Long castObjToLong(Object in){
+        if(in == null)
+            return null;
+        
+        if(in instanceof Long)
+            return (long) in;
+        else 
+            return Long.valueOf((String) in);               
+    }
+    
     public static boolean castObjToBool(Object in)
     {
         if(in instanceof Boolean)
@@ -118,6 +130,10 @@ public class Tools {
         
         encoded = Base64Coder.strencoder(Base64Coder.strencoder(SALT) + encoded + Base64Coder.strencoder(reversedSalt));
         return encoded;
+    }
+    
+    public static boolean isNumeric(String str) {
+        return str != null && str.matches("\\d+");
     }
     
 }

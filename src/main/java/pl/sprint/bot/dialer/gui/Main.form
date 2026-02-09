@@ -35,7 +35,7 @@
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" alignment="0" attributes="0">
               <EmptySpace max="-2" attributes="0"/>
-              <Component id="jTabbedPaneMain" max="32767" attributes="0"/>
+              <Component id="jTabbedPaneMain" pref="407" max="32767" attributes="0"/>
               <EmptySpace max="-2" attributes="0"/>
           </Group>
       </Group>
@@ -71,7 +71,7 @@
                   <Group type="102" attributes="0">
                       <Group type="103" groupAlignment="0" attributes="0">
                           <Group type="102" alignment="0" attributes="0">
-                              <EmptySpace pref="255" max="32767" attributes="0"/>
+                              <EmptySpace pref="266" max="32767" attributes="0"/>
                               <Component id="jPanel1" min="-2" max="-2" attributes="0"/>
                           </Group>
                           <Component id="jPanel5" alignment="0" max="32767" attributes="0"/>
@@ -208,19 +208,19 @@
                               <Component id="cName" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
                               <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                                  <Component id="jScrollPane3" pref="238" max="32767" attributes="0"/>
+                                  <Component id="jScrollPane3" pref="252" max="32767" attributes="0"/>
                                   <Component id="jScrollPane2" pref="0" max="32767" attributes="0"/>
                               </Group>
-                              <EmptySpace type="unrelated" pref="18" max="32767" attributes="0"/>
+                              <EmptySpace type="separate" max="-2" attributes="0"/>
                               <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                                  <Component id="jButtonStopStart" alignment="1" pref="42" max="32767" attributes="0"/>
+                                  <Component id="jButtonStopStart" alignment="1" max="32767" attributes="0"/>
                                   <Component id="jButtonPause" alignment="1" max="32767" attributes="0"/>
                                   <Component id="jButtonDeleteCampaign" alignment="1" max="32767" attributes="0"/>
                                   <Component id="jButtonUpdateCampaign" alignment="1" max="32767" attributes="0"/>
                                   <Component id="jButtonAddCampaign" alignment="1" max="32767" attributes="0"/>
-                                  <Component id="jButtonCampaignRefrech" max="32767" attributes="0"/>
+                                  <Component id="jButtonCampaignRefrech" min="-2" pref="42" max="-2" attributes="0"/>
                               </Group>
-                              <EmptySpace max="-2" attributes="0"/>
+                              <EmptySpace max="32767" attributes="0"/>
                           </Group>
                       </Group>
                     </DimensionLayout>
@@ -780,7 +780,7 @@
             <DimensionLayout dim="1">
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" alignment="0" attributes="0">
-                      <Component id="jScrollPane8" pref="333" max="32767" attributes="0"/>
+                      <Component id="jScrollPane8" pref="339" max="32767" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="jTextFilterPhoneInfo" min="-2" max="-2" attributes="0"/>
                   </Group>
@@ -865,7 +865,7 @@
             <DimensionLayout dim="1">
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" alignment="0" attributes="0">
-                      <Component id="jScrollPane9" pref="333" max="32767" attributes="0"/>
+                      <Component id="jScrollPane9" pref="339" max="32767" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="jTextFilterBilling" min="-2" max="-2" attributes="0"/>
                   </Group>
@@ -962,7 +962,7 @@
             <DimensionLayout dim="1">
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" alignment="0" attributes="0">
-                      <Component id="jScrollPane10" pref="333" max="32767" attributes="0"/>
+                      <Component id="jScrollPane10" pref="339" max="32767" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="jTextFilterCustomer" min="-2" max="-2" attributes="0"/>
                   </Group>

@@ -5,13 +5,15 @@
  */
 package pl.sprint.bot.dialer.model;
 
+import org.codehaus.jackson.annotate.JsonIgnoreProperties;
+
 
 /**
  *
  * @author Sławomir Kostrzewa
  */
-public class Billing
-{
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class Billing{
     private static final long serialVersionUID = 3L;
     
     

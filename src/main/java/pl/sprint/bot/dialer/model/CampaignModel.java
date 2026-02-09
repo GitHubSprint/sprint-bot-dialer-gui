@@ -57,6 +57,19 @@ public class CampaignModel {
     
     private String sortBy;
     private String sortDir;
+    
+    private Long maxRecordLifeMinutes;
+
+    public Long getMaxRecordLifeMinutes() {
+        return maxRecordLifeMinutes;
+    }
+
+    public void setMaxRecordLifeMinutes(Long maxRecordLifeMinutes) {
+        this.maxRecordLifeMinutes = maxRecordLifeMinutes;
+    }
+    
+    
+    
 
     public String getSortBy() {
         return sortBy;
