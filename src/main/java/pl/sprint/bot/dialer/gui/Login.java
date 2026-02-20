@@ -27,7 +27,7 @@ public class Login extends JFrame {
     public Login() {
         initComponents();
         
-        ImageIcon img = new ImageIcon(classloader.getResource("logo.png"));
+        ImageIcon img = new ImageIcon(classloader.getResource("dialer.png"));
         this.setIconImage(img.getImage());
         
         this.setResizable(false);
