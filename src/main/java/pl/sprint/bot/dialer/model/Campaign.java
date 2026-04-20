@@ -5,12 +5,14 @@
  */
 package pl.sprint.bot.dialer.model;
 
+import org.codehaus.jackson.annotate.JsonIgnoreProperties;
+
 
 /**
  *
  * @author Sławomir Kostrzewa
  */
-
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Campaign {
     
     private Long id;
@@ -57,6 +59,17 @@ public class Campaign {
     private String generalTransferNo; 
     private String sortBy;
     private String sortDir;
+    
+    private String prefix;
+
+    public String getPrefix() {
+        return prefix;
+    }
+
+    public void setPrefix(String prefix) {
+        this.prefix = prefix;
+    }   
+    
 
     public Long getMaxRecordLifeMinutes() {
         return maxRecordLifeMinutes;

@@ -59,6 +59,16 @@ public class CampaignModel {
     private String sortDir;
     
     private Long maxRecordLifeMinutes;
+    
+    private String prefix;
+
+    public String getPrefix() {
+        return prefix;
+    }
+
+    public void setPrefix(String prefix) {
+        this.prefix = prefix;
+    }
 
     public Long getMaxRecordLifeMinutes() {
         return maxRecordLifeMinutes;
