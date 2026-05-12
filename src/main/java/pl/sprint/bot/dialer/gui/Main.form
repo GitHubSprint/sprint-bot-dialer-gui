@@ -212,13 +212,15 @@
                                   <Component id="jScrollPane2" pref="0" max="32767" attributes="0"/>
                               </Group>
                               <EmptySpace min="-2" pref="33" max="-2" attributes="0"/>
-                              <Group type="103" groupAlignment="3" attributes="0">
-                                  <Component id="jButtonAddCampaign" alignment="3" min="-2" max="-2" attributes="0"/>
-                                  <Component id="jButtonDeleteCampaign" alignment="3" max="32767" attributes="0"/>
-                                  <Component id="jButtonPause" alignment="3" max="32767" attributes="0"/>
-                                  <Component id="jButtonStopStart" alignment="3" max="32767" attributes="0"/>
-                                  <Component id="jButtonCampaignRefrech" alignment="3" min="-2" max="-2" attributes="0"/>
+                              <Group type="103" groupAlignment="0" attributes="0">
                                   <Component id="jButtonUpdateCampaign" alignment="0" max="32767" attributes="0"/>
+                                  <Group type="103" groupAlignment="3" attributes="0">
+                                      <Component id="jButtonAddCampaign" alignment="3" min="-2" max="-2" attributes="0"/>
+                                      <Component id="jButtonDeleteCampaign" alignment="3" max="32767" attributes="0"/>
+                                      <Component id="jButtonPause" alignment="3" max="32767" attributes="0"/>
+                                      <Component id="jButtonStopStart" alignment="3" max="32767" attributes="0"/>
+                                      <Component id="jButtonCampaignRefrech" alignment="3" min="-2" max="-2" attributes="0"/>
+                                  </Group>
                               </Group>
                               <EmptySpace max="-2" attributes="0"/>
                           </Group>
