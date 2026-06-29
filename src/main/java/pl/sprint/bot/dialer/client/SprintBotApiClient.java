@@ -23,6 +23,7 @@ import javax.net.ssl.SSLSession;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 import org.codehaus.jackson.map.ObjectMapper;
+import org.codehaus.jackson.type.JavaType;
 import org.codehaus.jackson.type.TypeReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,6 +38,7 @@ import pl.sprint.bot.dialer.model.UploadFileResponse;
 import pl.sprint.bot.dialer.model.CsvFile;
 import pl.sprint.bot.dialer.model.Customer;
 import pl.sprint.bot.dialer.model.PhoneInfo;
+import pl.sprint.bot.dialer.model.PageResponse;
 
 /**
  *
@@ -293,41 +295,60 @@ public class SprintBotApiClient {
     public List<PhoneInfo> getAllPhoneInfos() throws IOException, Exception
     {                
                                 
-        HttpsURLConnection connection = connection(Config.api + "/dialer/phoneinfo", "GET", null);
-        PhoneInfo[] result;
+        HttpsURLConnection connection
+                = connection(Config.api + "/dialer/phoneinfo", "GET", null);
+
         try (InputStream responseStream = connection.getInputStream()) {
-            
-            result = mapper.readValue(responseStream, PhoneInfo[].class);
+
+            JavaType type = mapper.getTypeFactory()
+                    .constructParametricType(PageResponse.class, PhoneInfo.class);
+
+            PageResponse<PhoneInfo> page
+                    = mapper.readValue(responseStream, type);
+
+            return page.getContent();
+        } finally {
+            connection.disconnect();
         }
-        connection.disconnect();
-        
-        return Arrays.asList(result);
     }
-    public List<Billing> getAllBillings() throws IOException, Exception
-    {                
+    
+    
+    public List<Billing> getAllBillings() throws IOException, Exception {                
                                 
-        HttpsURLConnection connection = connection(Config.api + "/dialer/billing", "GET", null);
-        Billing[] result;
+        HttpsURLConnection connection = connection(Config.api + "/dialer/billing", "GET", null);                    
+        
         try (InputStream responseStream = connection.getInputStream()) {
-           
-            result = mapper.readValue(responseStream, Billing[].class);
+
+            JavaType type = mapper.getTypeFactory()
+                    .constructParametricType(PageResponse.class, Billing.class);
+
+            PageResponse<Billing> page
+                    = mapper.readValue(responseStream, type);
+
+            return page.getContent();
+        } finally {
+            connection.disconnect();
+        }
+    }
+    
+    
+    public List<Customer> getCustomers() throws IOException, Exception {                
+                                
+        HttpsURLConnection connection = connection(Config.api + "/dialer/customer", "GET", null);              
+        
+        try (InputStream responseStream = connection.getInputStream()) {
+
+            JavaType type = mapper.getTypeFactory()
+                    .constructParametricType(PageResponse.class, Customer.class);
+
+            PageResponse<Customer> page
+                    = mapper.readValue(responseStream, type);
+
+            return page.getContent();
+        } finally {
             connection.disconnect();
         }
         
-        return Arrays.asList(result);
-    }
-    public List<Customer> getCustomers() throws IOException, Exception
-    {                
-                                
-        HttpsURLConnection connection = connection(Config.api + "/dialer/customer", "GET", null);
-        Customer[] result;
-        try (InputStream responseStream = connection.getInputStream()) {
-           
-            result = mapper.readValue(responseStream, Customer[].class);
-            connection.disconnect();
-        }
-        
-        return Arrays.asList(result);
     }
     
     public List<String> getAllStrategyNames() throws IOException, Exception
