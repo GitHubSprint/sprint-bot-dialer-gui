@@ -61,6 +61,18 @@ public class Campaign {
     private String sortDir;
     
     private String prefix;
+    
+    private Integer priority;
+
+    public Integer getPriority() {
+        return priority;
+    }
+
+    public void setPriority(Integer priority) {
+        this.priority = priority;
+    }
+    
+    
 
     public String getPrefix() {
         return prefix;

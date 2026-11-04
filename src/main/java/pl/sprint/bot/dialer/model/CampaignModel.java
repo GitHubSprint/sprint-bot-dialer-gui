@@ -61,7 +61,17 @@ public class CampaignModel {
     private Long maxRecordLifeMinutes;
     
     private String prefix;
+    
+    private Integer priority;
 
+    public Integer getPriority() {
+        return priority;
+    }
+
+    public void setPriority(Integer priority) {
+        this.priority = priority;
+    }   
+    
     public String getPrefix() {
         return prefix;
     }

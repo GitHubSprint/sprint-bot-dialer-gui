@@ -436,6 +436,7 @@ public class Main extends javax.swing.JFrame {
         dtmEdit.addRow(new Object[] {"SORT DIR", c.getSortDir()});
         dtmEdit.addRow(new Object[] {"MAX RECORD LIFE MINUTES", c.getMaxRecordLifeMinutes()});
         dtmEdit.addRow(new Object[] {"PREFIX", c.getPrefix()});
+        dtmEdit.addRow(new Object[] {"PRIORITY", c.getPriority()});
         
         this.jTableCampaignEditable.setModel(dtmEdit);
         
@@ -961,9 +962,9 @@ public class Main extends javax.swing.JFrame {
                 .addComponent(cName)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanleCampaignLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 269, Short.MAX_VALUE)
+                    .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 284, Short.MAX_VALUE)
                     .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
-                .addGap(33, 33, 33)
+                .addGap(18, 18, 18)
                 .addGroup(jPanleCampaignLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jButtonUpdateCampaign, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(jPanleCampaignLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -1903,6 +1904,17 @@ public class Main extends javax.swing.JFrame {
             }
             
             campaign.setPrefix(String.valueOf(jTableCampaignEditable.getModel().getValueAt(14, col_index)));
+            
+            
+            int priority = 1;
+            try {                               
+                priority = Integer.parseInt(String.valueOf(jTableCampaignEditable.getModel().getValueAt(15, col_index)));
+            } catch(Exception ex) {
+                logger.warn("invalid input priority", ex);
+            }
+                
+                        
+            campaign.setPriority(priority);
             
             
 
