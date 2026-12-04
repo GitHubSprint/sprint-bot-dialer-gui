@@ -30,8 +30,6 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableModel;
-import javax.swing.table.TableRowSorter;
 
 import com.intellij.uiDesigner.core.GridConstraints;
 import com.intellij.uiDesigner.core.GridLayoutManager;
@@ -182,11 +180,7 @@ public class Main extends javax.swing.JFrame {
                  catch (TokenExpiredException tex)
                  {
                      logger.error("setCampaigns Error", tex);
-
-                     Config.token = apiClient.serverLogin(
-                             Base64Coder.strdecoder(Config.lastUser)
-                             ,Tools.passwDecoder(Config.password));
-
+                     refreshAuthToken();
                  }
                  catch (Exception ex) {
                      logger.error("changeListener getCampaigns Error", ex);
@@ -796,144 +790,73 @@ public class Main extends javax.swing.JFrame {
     
     
     private void updateRecordsTable(List<ContactRecordModel> records) {
-        
-        DefaultTableModel dtm = new DefaultTableModel(0, 0)
-            {
-            @Override
-            public boolean isCellEditable(int row, int column)
-            {                        
-                return false;
-            }
-        };
-        String[] columnNames = new String[] {"ID", "STATUS", "CUSTOMERID", "PHONE1", "STATUS","CNT", "PHONE2", "STATUS","CNT"};
-        dtm.setColumnIdentifiers(columnNames);
-        
-        for(ContactRecordModel crm: records)
-        {
-            dtm.addRow
-            (
-                    new Object[] {crm.getId(), crm.getStatus(), 
-                crm.getCustomer().getCustomerId(), 
-                crm.getPhoneModel().getPhone1(), crm.getPhoneModel().getStatusPhone1(),crm.getPhoneModel().getCntPhone1(),
-                crm.getPhoneModel().getPhone2(), crm.getPhoneModel().getStatusPhone2(),crm.getPhoneModel().getCntPhone2()}
-            );
+        DefaultTableModel dtm = TableHelper.createReadOnlyModel(
+                "ID", "STATUS", "CUSTOMERID", "PHONE1", "STATUS", "CNT", "PHONE2", "STATUS", "CNT");
+
+        for (ContactRecordModel crm : records) {
+            dtm.addRow(new Object[] {
+                crm.getId(), crm.getStatus(),
+                crm.getCustomer().getCustomerId(),
+                crm.getPhoneModel().getPhone1(), crm.getPhoneModel().getStatusPhone1(), crm.getPhoneModel().getCntPhone1(),
+                crm.getPhoneModel().getPhone2(), crm.getPhoneModel().getStatusPhone2(), crm.getPhoneModel().getCntPhone2()
+            });
         }
-                                                
-        this.jTableRecords.setModel(dtm);
-        this.jTableRecords.getColumnModel().getColumn(0).setPreferredWidth(30);
-        this.jTableRecords.getColumnModel().getColumn(5).setPreferredWidth(30);
-        this.jTableRecords.getColumnModel().getColumn(8).setPreferredWidth(30);
-        this.jTableRecords.setAutoResizeMode(JTable.AUTO_RESIZE_LAST_COLUMN); 
-        this.jTableRecords.setAutoCreateRowSorter(true);
-        
+
+        TableHelper.applyModel(this.jTableRecords, dtm, 30, 0, 5, 8);
     }
-    private void updatePhoneInfoTable(List<PhoneInfo> phoneInfo)
-    {               
-        
-        DefaultTableModel dtm = new DefaultTableModel(0, 0)
-            {
-            @Override
-            public boolean isCellEditable(int row, int column)
-            {                        
-                return false;
-            }
-        };
-        String[] columnNames = new String[] {"PHONE", "COUNT", "DNC"};
-        dtm.setColumnIdentifiers(columnNames);
-        
-        for(PhoneInfo pi: phoneInfo)
-        {
-            dtm.addRow
-            (
-                    new Object[] 
-                    {
-                        pi.getPhone(), 
-                        pi.getCnt(), 
-                        pi.isDnc()                                              
-                    }
-            );
+
+    private void updatePhoneInfoTable(List<PhoneInfo> phoneInfo) {
+        DefaultTableModel dtm = TableHelper.createReadOnlyModel("PHONE", "COUNT", "DNC");
+
+        for (PhoneInfo pi : phoneInfo) {
+            dtm.addRow(new Object[] {
+                pi.getPhone(),
+                pi.getCnt(),
+                pi.isDnc()
+            });
         }
-                                                
-        this.jTablePhoneInfo.setModel(dtm);
-        //this.jTablePhoneInfo.getColumnModel().getColumn(0).setPreferredWidth(10);        
-        this.jTablePhoneInfo.setAutoResizeMode(JTable.AUTO_RESIZE_LAST_COLUMN); 
-        this.jTablePhoneInfo.setAutoCreateRowSorter(true);
-        
+
+        TableHelper.applyModel(this.jTablePhoneInfo, dtm, 0);
     }
+
     private void updateBillingTable(List<Billing> billing) {
-        
-        DefaultTableModel dtm = new DefaultTableModel(0, 0)
-            {
-            @Override
-            public boolean isCellEditable(int row, int column)
-            {                        
-                return false;
-            }
-        };
-        String[] columnNames = new String[] {"PHONE", "PHONE STATUS", "CAMPAIGN", "CUSTOMER ID", "DATE TIME"};
-        dtm.setColumnIdentifiers(columnNames);
-        
-        for(Billing b: billing)
-        {
-            dtm.addRow
-            (
-                    new Object[] 
-                    {
-                        b.getPhoneNumber(), 
-                        b.getPhoneStatus(), 
-                        b.getCampaigName(),
-                        b.getCustomerId(),                        
-                        b.getTs()
-                    }
-            );
+        DefaultTableModel dtm = TableHelper.createReadOnlyModel(
+                "PHONE", "PHONE STATUS", "CAMPAIGN", "CUSTOMER ID", "DATE TIME");
+
+        for (Billing b : billing) {
+            dtm.addRow(new Object[] {
+                b.getPhoneNumber(),
+                b.getPhoneStatus(),
+                b.getCampaigName(),
+                b.getCustomerId(),
+                b.getTs()
+            });
         }
-                                                
-        this.jTableBilling.setModel(dtm);
-        this.jTableBilling.getColumnModel().getColumn(0).setPreferredWidth(10);        
-        this.jTableBilling.setAutoResizeMode(JTable.AUTO_RESIZE_LAST_COLUMN); 
-        this.jTableBilling.setAutoCreateRowSorter(true);
-        
+
+        TableHelper.applyModel(this.jTableBilling, dtm, 10, 0);
     }
-    private void updateCustomerTable(List<Customer> customer)
-    {               
-        
-        DefaultTableModel dtm = new DefaultTableModel(0, 0)
-            {
-            @Override
-            public boolean isCellEditable(int row, int column)
-            {                        
-                return false;
-            }
-        };
-        String[] columnNames = new String[] {"ID", "CUSTOMER ID", "NAME", "SURNAME", "NOTES"};
-        dtm.setColumnIdentifiers(columnNames);
-        
-        for(Customer c: customer)
-        {
-            dtm.addRow
-            (
-                    new Object[] 
-                    {
-                        c.getId(),
-                        c.getCustomerId(),
-                        c.getName(),
-                        c.getSurname(),
-                        c.getNotes()
-                    }
-            );
+
+    private void updateCustomerTable(List<Customer> customer) {
+        DefaultTableModel dtm = TableHelper.createReadOnlyModel(
+                "ID", "CUSTOMER ID", "NAME", "SURNAME", "NOTES");
+
+        for (Customer c : customer) {
+            dtm.addRow(new Object[] {
+                c.getId(),
+                c.getCustomerId(),
+                c.getName(),
+                c.getSurname(),
+                c.getNotes()
+            });
         }
-                                                
-        this.jTableCustomer.setModel(dtm);
-        this.jTableCustomer.getColumnModel().getColumn(0).setPreferredWidth(10);        
-        this.jTableCustomer.setAutoResizeMode(JTable.AUTO_RESIZE_LAST_COLUMN); 
-        this.jTableCustomer.setAutoCreateRowSorter(true);
+
+        TableHelper.applyModel(this.jTableCustomer, dtm, 10, 0);
         
     }
     
     
     
-    private void setCampaigns(int idx, boolean auto, String source)
-    {
+    private void setCampaigns(int idx, boolean auto, String source) {
         logger.debug("setCampaigns idx: " + idx + " auto: " + auto + " source: " + source) ;
         try { 
                         
@@ -966,11 +889,7 @@ public class Main extends javax.swing.JFrame {
         } catch (TokenExpiredException tex)
         {
             logger.error("setCampaigns Error : " + tex, tex);
-                       
-            Config.token = apiClient.serverLogin(
-                    Base64Coder.strdecoder(Config.lastUser)
-                    ,Tools.passwDecoder(Config.password));                         
-            
+            refreshAuthToken();
         } 
         catch (Exception ex) {
             logger.error("setCampaigns Error : " + ex, ex); 
@@ -1010,25 +929,18 @@ public class Main extends javax.swing.JFrame {
     }
     
     
-    private void filter(String query) {
-        TableRowSorter<TableModel> tr = new TableRowSorter<>(jTableRecords.getModel()); 
-        jTableRecords.setRowSorter(tr);
-        tr.setRowFilter(RowFilter.regexFilter("(?i)"+ query));
+    private void refreshAuthToken() {
+        Config.token = apiClient.serverLogin(
+                Config.getSavedUsername(),
+                Config.getSavedPassword());
     }
-    private void filterPhoneInfo(String query) {
-        TableRowSorter<TableModel> tr = new TableRowSorter<>(jTablePhoneInfo.getModel()); 
-        jTablePhoneInfo.setRowSorter(tr);
-        tr.setRowFilter(RowFilter.regexFilter("(?i)" + query));
-    }
-    private void filterBilling(String query) {
-        TableRowSorter<TableModel> tr = new TableRowSorter<>(jTableBilling.getModel()); 
-        jTableBilling.setRowSorter(tr);
-        tr.setRowFilter(RowFilter.regexFilter("(?i)" + query));
-    }
-    private void filterCustomer(String query) {
-        TableRowSorter<TableModel> tr = new TableRowSorter<>(jTableCustomer.getModel()); 
-        jTableCustomer.setRowSorter(tr);
-        tr.setRowFilter(RowFilter.regexFilter("(?i)"+ query));
+
+    private void applyRecordFilterAndResetSelection() {
+        String query = jTextFilter.getText();
+        if (!Tools.isEmpty(query)) {
+            TableHelper.applyFilter(jTableRecords, query);
+        }
+        jButtonDelteRecord.setEnabled(false);
     }
     
     
@@ -1688,10 +1600,7 @@ public class Main extends javax.swing.JFrame {
     private void jButtonWaitingRecordsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonWaitingRecordsActionPerformed
         getRecordsByCampaignIdAndStatus(StatusRecord.WAIT);
         selectedFilter = StatusRecord.WAIT.getValue();
-        String query = jTextFilter.getText();
-        if(!Tools.isEmpty(query))
-            filter(query);
-        jButtonDelteRecord.setEnabled(false);
+        applyRecordFilterAndResetSelection();
     }//GEN-LAST:event_jButtonWaitingRecordsActionPerformed
 
     private void jButtonRefreshRecordsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonRefreshRecordsActionPerformed
@@ -1711,10 +1620,7 @@ public class Main extends javax.swing.JFrame {
             getRecordsByCampaignId();
             break;
         }
-        String query = jTextFilter.getText();
-        if(!Tools.isEmpty(query))
-            filter(query);
-        jButtonDelteRecord.setEnabled(false);
+        applyRecordFilterAndResetSelection();
     }//GEN-LAST:event_jButtonRefreshRecordsActionPerformed
 
     private void jButtonUploadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonUploadActionPerformed
@@ -1764,28 +1670,19 @@ public class Main extends javax.swing.JFrame {
     private void jButtonClosedRecordsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonClosedRecordsActionPerformed
         getRecordsByCampaignIdAndStatus(StatusRecord.CLOSE);
         selectedFilter = StatusRecord.CLOSE.getValue();
-        String query = jTextFilter.getText();
-        if(!Tools.isEmpty(query))
-            filter(query);
-        jButtonDelteRecord.setEnabled(false);
+        applyRecordFilterAndResetSelection();
     }//GEN-LAST:event_jButtonClosedRecordsActionPerformed
 
     private void jButtonActiveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonActiveActionPerformed
         getRecordsByCampaignIdAndStatus(StatusRecord.ACTIVE);
         selectedFilter = StatusRecord.ACTIVE.getValue();
-        String query = jTextFilter.getText();
-        if(!Tools.isEmpty(query))
-            filter(query);
-        jButtonDelteRecord.setEnabled(false);
+        applyRecordFilterAndResetSelection();
     }//GEN-LAST:event_jButtonActiveActionPerformed
 
     private void jButtonAllRecordsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonAllRecordsActionPerformed
         setSelectedCampaignForRecords(selectedCampaignIdx);
         selectedFilter = 3;
-        String query = jTextFilter.getText();
-        if(!Tools.isEmpty(query))
-            filter(query);
-        jButtonDelteRecord.setEnabled(false);
+        applyRecordFilterAndResetSelection();
     }//GEN-LAST:event_jButtonAllRecordsActionPerformed
 
     private void jButtonStrategyRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonStrategyRefreshActionPerformed
@@ -2207,18 +2104,15 @@ public class Main extends javax.swing.JFrame {
     }//GEN-LAST:event_jTableCampaignEditableMousePressed
 
     private void jTextFilterPhoneInfoKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jTextFilterPhoneInfoKeyReleased
-        String query=jTextFilterPhoneInfo.getText().toUpperCase();
-        filterPhoneInfo(query);
+        TableHelper.applyFilter(jTablePhoneInfo, jTextFilterPhoneInfo.getText());
     }//GEN-LAST:event_jTextFilterPhoneInfoKeyReleased
 
     private void jTextFilterBillingKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jTextFilterBillingKeyReleased
-        String query=jTextFilterBilling.getText().toUpperCase();
-        filterBilling(query);
+        TableHelper.applyFilter(jTableBilling, jTextFilterBilling.getText());
     }//GEN-LAST:event_jTextFilterBillingKeyReleased
 
     private void jTextFilterCustomerKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jTextFilterCustomerKeyReleased
-        String query=jTextFilterCustomer.getText();
-        filterCustomer(query);
+        TableHelper.applyFilter(jTableCustomer, jTextFilterCustomer.getText());
     }//GEN-LAST:event_jTextFilterCustomerKeyReleased
 
     private void jTableRecordsMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTableRecordsMousePressed
@@ -2236,28 +2130,14 @@ public class Main extends javax.swing.JFrame {
             this.selectedRecord = value; 
             try { 
                 Map<String, String> map = apiClient.getContactRecordExtData(value);
-                JTable t = new JTable();               
-                t.setBorder(BorderFactory.createCompoundBorder());
-                
-                //t.setEnabled(false);                
-                
-                DefaultTableModel dtm = new DefaultTableModel(0, 0)
-                {
-                    @Override
-                    public boolean isCellEditable(int row, int column)
-                    {                            
-                        return false;
-                    }
-                };
-                
-                String[] columnNames = new String[] {"NAME", "VALUE"};
-                dtm.setColumnIdentifiers(columnNames);
-                
+                JTable t = new JTable();
+                ModernTheme.styleTable(t);
+                DefaultTableModel dtm = TableHelper.createReadOnlyModel("NAME", "VALUE");
 
-                for (Map.Entry<String, String> entry : map.entrySet()) {                    
+                for (Map.Entry<String, String> entry : map.entrySet()) {
                     dtm.addRow(new Object[] {entry.getKey(), entry.getValue()});
                 }
-                                                       
+
                 t.setModel(dtm);
                                 
                 JOptionPane.showMessageDialog(this, t,"Record Data", JOptionPane.PLAIN_MESSAGE);
@@ -2293,8 +2173,7 @@ public class Main extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextFilterActionPerformed
 
     private void jTextFilterKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jTextFilterKeyReleased
-        String query=jTextFilter.getText().toUpperCase();
-        filter(query);
+        TableHelper.applyFilter(jTableRecords, jTextFilter.getText());
         jButtonDelteRecord.setEnabled(false);
     }//GEN-LAST:event_jTextFilterKeyReleased
 

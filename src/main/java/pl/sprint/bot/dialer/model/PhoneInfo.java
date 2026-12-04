@@ -14,8 +14,7 @@ import org.codehaus.jackson.annotate.JsonIgnoreProperties;
  * @author Sławomir Kostrzewa
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class PhoneInfo 
-{
+public class PhoneInfo {
     private static final long serialVersionUID = 3L;
     
     private Long id;

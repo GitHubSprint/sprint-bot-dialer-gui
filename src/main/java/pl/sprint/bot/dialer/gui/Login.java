@@ -19,8 +19,6 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import pl.sprint.bot.dialer.client.Base64Coder;
-import pl.sprint.bot.dialer.client.Tools;
 
 /**
  *
@@ -57,16 +55,16 @@ public class Login extends JFrame {
         this.getRootPane().setDefaultButton(jButtonLogin);
         this.jTextApi.setText(Config.api);
         
-        if(Config.lastUser!= null && !Config.lastUser.equals("null"))
-        {
-            this.jTextUsername.setText(Base64Coder.strdecoder(Config.lastUser));
-            if(Config.password != null && Config.password.length() > 0)
-            {
+        String savedUser = Config.getSavedUsername();
+        if (!savedUser.isEmpty()) {
+            this.jTextUsername.setText(savedUser);
+            String savedPass = Config.getSavedPassword();
+            if (!savedPass.isEmpty()) {
                 jCheckBoxRemember.setSelected(true);
-                jPassword.setText(Tools.passwDecoder(Config.password));                        
+                jPassword.setText(savedPass);
+            } else {
+                jCheckBoxRemember.setSelected(false);
             }
-            else
-                jCheckBoxRemember.setSelected(false);  
         }
         
         this.addWindowListener( new WindowAdapter() {
@@ -163,16 +161,9 @@ public class Login extends JFrame {
         }
         else
         {
-            Config.token = token; 
-            Config.lastUser = Base64Coder.strencoder(jTextUsername.getText()); 
-            
-            if(jCheckBoxRemember.isSelected())
-                Config.password = Tools.passwdEncoder(jPassword.getPassword());
-            else
-                Config.password = "";
-            
-            Config.saveConfigFile();
-            Main m = new Main(); 
+            Config.token = token;
+            Config.saveCredentials(jTextUsername.getText(), jPassword.getPassword(), jCheckBoxRemember.isSelected());
+            Main m = new Main();
             m.setVisible(true);
             this.setVisible(false);
         }
