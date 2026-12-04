@@ -2,6 +2,12 @@
 
 Desktopowa aplikacja kliencka (Java Swing + FlatLaf Dark) do zarządzania kampaniami, strategiami, rekordami kontaktów oraz podglądu danych `PhoneInfo`, `Billing` i `Customer` w systemie SprintBot Dialer.
 
+## Pobieranie (Windows)
+
+Gotowy instalator `.exe` (zawiera wbudowane środowisko Java):
+
+- [Pobierz SprintBot Dialer-1.0.15.exe](https://github.com/GitHubSprint/sprint-bot-dialer-gui/raw/refs/heads/main/install/SprintBot%20Dialer-1.0.15.exe) (plik w repozytorium: [`install/SprintBot Dialer-1.0.15.exe`](install/SprintBot%20Dialer-1.0.15.exe))
+
 ## Funkcjonalności
 
 - **Campaign** — przegląd, tworzenie, edycja, usuwanie oraz uruchamianie/wstrzymywanie (`START`/`STOP`, `PAUSE`/`UNPAUSE`) kampanii z automatycznym odświeżaniem statusu.
