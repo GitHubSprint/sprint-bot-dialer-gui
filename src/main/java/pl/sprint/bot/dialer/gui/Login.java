@@ -17,6 +17,7 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.SwingWorker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,6 +28,7 @@ import org.slf4j.LoggerFactory;
 public class Login extends JFrame {
     private final static Logger logger = LoggerFactory.getLogger(Login.class); 
     private ClassLoader classloader = Thread.currentThread().getContextClassLoader();
+    private final LoadingOverlay loadingOverlay = new LoadingOverlay("Signing in...");
 
     private javax.swing.JPanel jLoginPanel;
     private javax.swing.JLabel jLabel1;
@@ -44,6 +46,7 @@ public class Login extends JFrame {
     public Login() {
         $$$setupUI$$$();
         applyModernStyling();
+        setGlassPane(loadingOverlay);
 
         ImageIcon img = new ImageIcon(classloader.getResource("dialer.png"));
         this.setIconImage(img.getImage());
@@ -144,29 +147,70 @@ public class Login extends JFrame {
     }
 
     private void jButtonLoginActionPerformed(java.awt.event.ActionEvent evt) {
-        SprintBotApiClient client = new SprintBotApiClient(); 
-        
-        if(jTextUsername.getText().length() == 0 || jPassword.getPassword().length == 0) {
+        String username = jTextUsername.getText();
+        char[] password = jPassword.getPassword();
+        if (username.length() == 0 || password.length == 0) {
             JOptionPane.showMessageDialog(this, "Please enter Username and Password", "Login", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        
-        Config.api = jTextApi.getText(); 
-        
-        String token = client.serverLogin(jTextUsername.getText(), String.valueOf(jPassword.getPassword()));
-        
-        if(token == null)
-        {
-            JOptionPane.showMessageDialog(this, "Invalid Username or Password");
-        }
-        else
-        {
-            Config.token = token;
-            Config.saveCredentials(jTextUsername.getText(), jPassword.getPassword(), jCheckBoxRemember.isSelected());
-            Main m = new Main();
-            m.setVisible(true);
-            this.setVisible(false);
-        }
+
+        Config.api = jTextApi.getText();
+        boolean remember = jCheckBoxRemember.isSelected();
+        String passwordText = String.valueOf(password);
+
+        jButtonLogin.setEnabled(false);
+        loadingOverlay.setActive(true);
+
+        new SwingWorker<String, Void>() {
+            private Exception error;
+
+            @Override
+            protected String doInBackground() {
+                try {
+                    SprintBotApiClient client = new SprintBotApiClient();
+                    return client.serverLogin(username, passwordText);
+                } catch (Exception ex) {
+                    this.error = ex;
+                    return null;
+                }
+            }
+
+            @Override
+            protected void done() {
+                if (error != null) {
+                    loadingOverlay.setActive(false);
+                    jButtonLogin.setEnabled(true);
+                    logger.error("Login error", error);
+                    JOptionPane.showMessageDialog(Login.this, "Login failed: " + error.getMessage(), "Login", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                String token;
+                try {
+                    token = get();
+                } catch (Exception ex) {
+                    loadingOverlay.setActive(false);
+                    jButtonLogin.setEnabled(true);
+                    logger.error("Login error", ex);
+                    JOptionPane.showMessageDialog(Login.this, "Login failed: " + ex.getMessage(), "Login", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                if (token == null) {
+                    loadingOverlay.setActive(false);
+                    jButtonLogin.setEnabled(true);
+                    JOptionPane.showMessageDialog(Login.this, "Invalid Username or Password");
+                } else {
+                    Config.token = token;
+                    Config.saveCredentials(username, password, remember);
+                    loadingOverlay.setActive(false);
+                    Main m = new Main();
+                    m.setVisible(true);
+                    Login.this.setVisible(false);
+                    Login.this.dispose();
+                }
+            }
+        }.execute();
     }
 
     /**

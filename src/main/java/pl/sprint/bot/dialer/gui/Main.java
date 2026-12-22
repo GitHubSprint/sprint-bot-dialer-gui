@@ -23,6 +23,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.concurrent.Callable;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.border.LineBorder;
@@ -93,6 +97,9 @@ public class Main extends javax.swing.JFrame {
     private int selectedFilter = 3;
     private final Timer timer;
     private final Border defaultTableBorder;
+    private final AtomicBoolean campaignsLoading = new AtomicBoolean(false);
+    private final AtomicInteger activeRequests = new AtomicInteger(0);
+    private final LoadingOverlay loadingOverlay = new LoadingOverlay();
     private Point hintCell;
     
     public static final String DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm";
@@ -171,82 +178,66 @@ public class Main extends javax.swing.JFrame {
          jListStrategies.addListSelectionListener(listSelectionListenerStrategies);   
          
         //timer event
-        ActionListener al= ae -> setCampaigns(selectedCampaignIdx, true, "Timer");
+        ActionListener al = ae -> setCampaignsAsync(selectedCampaignIdx, true, "Timer");
          
-        timer=new Timer(5000,al);//create the timer which calls the actionperformed method for every 1000 millisecond(1 second=1000 millisecond)
-        timer.start();//start the task       
+        timer = new Timer(5000, al);
+        timer.start();
          
          
         ChangeListener changeListener = changeEvent -> {
              jButtonDelteRecord.setEnabled(false);
              JTabbedPane sourceTabbedPane = (JTabbedPane) changeEvent.getSource();
              int index = sourceTabbedPane.getSelectedIndex();
-
-             logger.debug("selectedCampaignIdx: " + selectedCampaignIdx);
-             if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Campaign"))
-             {
-                 setTimer(true);
-                 setCampaigns(selectedCampaignIdx, true, "JTabbedPane - Campaign");
+             if (index < 0) {
+                 return;
              }
-             else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Record"))
-             {
-                 try
-                 {
-                     campaigns = apiClient.getCampaigns();
-                     setTimer(false);
-                     setCampaigns(selectedCampaignIdx, false, "JTabbedPane - Record");
-                 }
-                 catch (TokenExpiredException tex)
-                 {
-                     logger.error("setCampaigns Error", tex);
-                     refreshAuthToken();
-                 }
-                 catch (Exception ex) {
-                     logger.error("changeListener getCampaigns Error", ex);
-                 }
-              }
-              else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("PhoneInfo"))
-              {
-                  List<PhoneInfo> infos = new ArrayList<>();
-                  try {
-                      infos = apiClient.getAllPhoneInfos();
-                      setTimer(false);
-                  } catch (Exception ex) {
-                      logger.error("changeListener getAllPhoneInfos Error", ex);
-                      JOptionPane.showMessageDialog(null, "Problem with getting PhoneInfo error: " + ex.getMessage());
-                  }
-                  updatePhoneInfoTable(infos);
-              }
-              else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Billing"))
-              {
-                  List<Billing> billings = new ArrayList<>();
-                  try {
-                      billings = apiClient.getAllBillings();
-                      setTimer(false);
-                  } catch (Exception ex) {
-                      logger.error("changeListener getAllBillings Error", ex);
-                      JOptionPane.showMessageDialog(null, "Problem with getting getAllBillings error: " + ex.getMessage());
-                  }
-                  updateBillingTable(billings);
-              }
-              else if(sourceTabbedPane.getTitleAt(index).equalsIgnoreCase("Customer"))
-              {
-                  List<Customer> customer = new ArrayList<>();
-                  try {
-                      customer = apiClient.getCustomers();
-                     setTimer(false);
-                  } catch (Exception ex) {
-                      logger.error("changeListener getCustomers Error", ex);
-                      JOptionPane.showMessageDialog(null, "Problem with getting getCustomers error: " + ex.getMessage());
-                  }
-                  updateCustomerTable(customer);
-              }
+             String title = sourceTabbedPane.getTitleAt(index);
+
+             sourceTabbedPane.revalidate();
+             sourceTabbedPane.repaint();
+
+             logger.debug("tab changed to: {}, selectedCampaignIdx: {}", title, selectedCampaignIdx);
+             if (title.equalsIgnoreCase("Campaign")) {
+                 setTimer(true);
+                 setCampaignsAsync(selectedCampaignIdx, true, "JTabbedPane - Campaign");
+             } else if (title.equalsIgnoreCase("Record")) {
+                 setTimer(false);
+                 setCampaignsAsync(selectedCampaignIdx, false, "JTabbedPane - Record");
+             } else if (title.equalsIgnoreCase("PhoneInfo")) {
+                 setTimer(false);
+                 runAsync(
+                         apiClient::getAllPhoneInfos,
+                         this::updatePhoneInfoTable,
+                         ex -> {
+                             logger.error("changeListener getAllPhoneInfos Error", ex);
+                             msgBox("Problem with getting PhoneInfo error: " + ex.getMessage());
+                         });
+             } else if (title.equalsIgnoreCase("Billing")) {
+                 setTimer(false);
+                 runAsync(
+                         apiClient::getAllBillings,
+                         this::updateBillingTable,
+                         ex -> {
+                             logger.error("changeListener getAllBillings Error", ex);
+                             msgBox("Problem with getting getAllBillings error: " + ex.getMessage());
+                         });
+             } else if (title.equalsIgnoreCase("Customer")) {
+                 setTimer(false);
+                 runAsync(
+                         apiClient::getCustomers,
+                         this::updateCustomerTable,
+                         ex -> {
+                             logger.error("changeListener getCustomers Error", ex);
+                             msgBox("Problem with getting getCustomers error: " + ex.getMessage());
+                         });
+             }
          };
          this.jTabbedPaneMain.addChangeListener(changeListener);                                   
          
         defaultButtonColor = jButtonCampaignRefrech.getBackground();
         defaultButtonForeground = jButtonCampaignRefrech.getForeground();
         applyModernStyling();
+        setGlassPane(loadingOverlay);
         defaultTableBorder = jTableCampaignEditable.getBorder();
                 
         this.setTitle("Sprint Dialer Client v." + VERSION);
@@ -257,11 +248,19 @@ public class Main extends javax.swing.JFrame {
 
     private void applyModernStyling() {
         rootPanel.setBackground(ModernTheme.APP_BG);
+        rootPanel.setOpaque(true);
+        rootPanel.setDoubleBuffered(true);
         rootPanel.setBorder(BorderFactory.createEmptyBorder(10, 12, 12, 12));
+
+        jTabbedPaneMain.setOpaque(true);
+        jTabbedPaneMain.setBackground(ModernTheme.APP_BG);
+        jTabbedPaneMain.setDoubleBuffered(true);
 
         JPanel[] tabContainers = {jPanel2, jPanel3, jPanel4, jPanel8, jPanel9, jPanel10};
         for (JPanel panel : tabContainers) {
             panel.setBackground(ModernTheme.APP_BG);
+            panel.setOpaque(true);
+            panel.setDoubleBuffered(true);
             panel.setBorder(BorderFactory.createEmptyBorder(10, 4, 4, 4));
         }
 
@@ -269,6 +268,10 @@ public class Main extends javax.swing.JFrame {
         ModernTheme.styleCardPanel(jPanleCampaign);
         ModernTheme.styleCardPanel(jPanel6);
         ModernTheme.styleCardPanel(jPanel7);
+        for (JPanel card : new JPanel[]{jPanel5, jPanleCampaign, jPanel6, jPanel7}) {
+            card.setOpaque(true);
+            card.setDoubleBuffered(true);
+        }
 
         jPanleCampaign.remove(cName);
         cName.setFont(cName.getFont().deriveFont(Font.BOLD, 16f));
@@ -761,22 +764,22 @@ public class Main extends javax.swing.JFrame {
         }
     }
     private void setSelectedCampaignForRecords(int idx) {
-        Campaign c = campaigns.get(idx);
-        
-        logger.debug("setSelectedCampaignForRecords idx: " + idx);
-        
-        selectedCampaignIdx = idx;
-        List<ContactRecordModel> records = new ArrayList<>(); 
-        try {
-            records = apiClient.getRecordsByCampaignId(c.getId());   
-            
-        } catch (Exception ex) {
-            logger.error("setSelectedCampaignForRecords getRecordsByCampaignId Error : " + ex, ex); 
+        if (campaigns == null || idx < 0 || idx >= campaigns.size()) {
+            return;
         }
-        
+        Campaign c = campaigns.get(idx);
+        logger.debug("setSelectedCampaignForRecords idx: " + idx);
+
+        selectedCampaignIdx = idx;
         selectedFilter = 3;
-        updateRecordsTable(records);
-        
+        long campaignId = c.getId();
+        runAsync(
+                () -> apiClient.getRecordsByCampaignId(campaignId),
+                records -> {
+                    updateRecordsTable(records);
+                    applyRecordFilterAndResetSelection();
+                },
+                ex -> logger.error("setSelectedCampaignForRecords getRecordsByCampaignId Error : " + ex, ex));
     }
     private void getRecordsByCampaignIdAndStatus(StatusRecord status) {
         Campaign c = campaigns.get(selectedCampaignIdx);
@@ -875,43 +878,124 @@ public class Main extends javax.swing.JFrame {
     
     
     
-    private void setCampaigns(int idx, boolean auto, String source) {
-        logger.debug("setCampaigns idx: " + idx + " auto: " + auto + " source: " + source) ;
-        try { 
-                        
-            campaigns = apiClient.getCampaigns();
-            DefaultListModel<String> campaignList = new DefaultListModel<>();
-            
-            if(campaigns.isEmpty()){
-                this.jListCampaigns.setModel(campaignList);
-                this.jListCampaignsRec.setModel(campaignList);
-                return;
+    private void beginLoadingIndicator() {
+        if (activeRequests.incrementAndGet() > 0) {
+            loadingOverlay.setActive(true);
+        }
+    }
+
+    private void endLoadingIndicator() {
+        if (activeRequests.decrementAndGet() <= 0) {
+            activeRequests.set(0);
+            loadingOverlay.setActive(false);
+        }
+    }
+
+    private <T> void runAsync(Callable<T> task, Consumer<T> onSuccess, Consumer<Exception> onError) {
+        runAsync(task, onSuccess, onError, true);
+    }
+
+    private <T> void runAsync(Callable<T> task, Consumer<T> onSuccess, Consumer<Exception> onError, boolean blockUI) {
+        if (blockUI) {
+            beginLoadingIndicator();
+        }
+        new SwingWorker<T, Void>() {
+            private Exception error;
+
+            @Override
+            protected T doInBackground() {
+                try {
+                    return task.call();
+                } catch (Exception ex) {
+                    this.error = ex;
+                    return null;
+                }
             }
-            
-                        
-            for(Campaign c: campaigns){
-                campaignList.addElement(c.getName());                
+
+            @Override
+            protected void done() {
+                if (blockUI) {
+                    endLoadingIndicator();
+                }
+                if (error != null) {
+                    onError.accept(error);
+                    return;
+                }
+                try {
+                    onSuccess.accept(get());
+                } catch (Exception ex) {
+                    onError.accept(ex);
+                }
             }
-            
-            
+        }.execute();
+    }
+
+    private void setCampaignsAsync(int idx, boolean auto, String source) {
+        if (!campaignsLoading.compareAndSet(false, true)) {
+            logger.debug("Skipping overlapping setCampaignsAsync from source: {}", source);
+            return;
+        }
+        boolean blockUI = !"Timer".equals(source);
+        logger.debug("setCampaignsAsync idx: {} auto: {} source: {}", idx, auto, source);
+        runAsync(
+                () -> {
+                    try {
+                        return apiClient.getCampaigns();
+                    } catch (TokenExpiredException tex) {
+                        logger.warn("Token expired during {}, refreshing token", source);
+                        refreshAuthToken();
+                        return apiClient.getCampaigns();
+                    }
+                },
+                fetchedCampaigns -> {
+                    campaignsLoading.set(false);
+                    applyCampaignsToUI(fetchedCampaigns, idx, auto);
+                },
+                ex -> {
+                    campaignsLoading.set(false);
+                    logger.error("setCampaignsAsync Error (" + source + ") : " + ex, ex);
+                    if (blockUI) {
+                        msgBox("Problem with getting Campaigns error: " + ex.getMessage());
+                    }
+                },
+                blockUI);
+    }
+
+    private void applyCampaignsToUI(List<Campaign> fetchedCampaigns, int idx, boolean auto) {
+        campaigns = fetchedCampaigns;
+        DefaultListModel<String> campaignList = new DefaultListModel<>();
+
+        if (campaigns == null || campaigns.isEmpty()) {
             this.jListCampaigns.setModel(campaignList);
-            this.jListCampaigns.setSelectedIndex(idx);
-                            
-            if(!auto)
-            {
-                this.jListCampaignsRec.setModel(campaignList);
-                this.jListCampaignsRec.setSelectedIndex(idx);
-            }
-            
-            setSelectedCampaign(idx);
-        
-        } catch (TokenExpiredException tex)
-        {
+            this.jListCampaignsRec.setModel(campaignList);
+            return;
+        }
+
+        for (Campaign c : campaigns) {
+            campaignList.addElement(c.getName());
+        }
+
+        int safeIdx = (idx >= 0 && idx < campaigns.size()) ? idx : 0;
+        this.jListCampaigns.setModel(campaignList);
+        this.jListCampaigns.setSelectedIndex(safeIdx);
+
+        if (!auto) {
+            this.jListCampaignsRec.setModel(campaignList);
+            this.jListCampaignsRec.setSelectedIndex(safeIdx);
+        }
+
+        setSelectedCampaign(safeIdx);
+    }
+
+    private void setCampaigns(int idx, boolean auto, String source) {
+        logger.debug("setCampaigns idx: " + idx + " auto: " + auto + " source: " + source);
+        try {
+            applyCampaignsToUI(apiClient.getCampaigns(), idx, auto);
+        } catch (TokenExpiredException tex) {
             logger.error("setCampaigns Error : " + tex, tex);
             refreshAuthToken();
-        } 
-        catch (Exception ex) {
-            logger.error("setCampaigns Error : " + ex, ex); 
+        } catch (Exception ex) {
+            logger.error("setCampaigns Error : " + ex, ex);
             JOptionPane.showMessageDialog(this, "Problem with getting Campaigns error: " + ex.getMessage());
         }
     }
