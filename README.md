@@ -6,7 +6,8 @@ Desktopowa aplikacja kliencka (Java Swing + FlatLaf Dark) do zarządzania kampan
 
 Gotowy instalator `.exe` (zawiera wbudowane środowisko Java):
 
-- [Pobierz SprintBot Dialer-1.0.15.exe](https://github.com/GitHubSprint/sprint-bot-dialer-gui/raw/refs/heads/main/install/SprintBot%20Dialer-1.0.15.exe) (plik w repozytorium: [`install/SprintBot Dialer-1.0.15.exe`](install/SprintBot%20Dialer-1.0.15.exe))
+- **Najnowsza wersja (`v1.0.16`)**: [GitHub Releases](https://github.com/GitHubSprint/sprint-bot-dialer-gui/releases/latest) ([`v1.0.16`](https://github.com/GitHubSprint/sprint-bot-dialer-gui/releases/tag/v1.0.16))
+- Poprzednia wersja w repozytorium: [`install/SprintBot Dialer-1.0.15.exe`](install/SprintBot%20Dialer-1.0.15.exe)
 
 ## Funkcjonalności
 
@@ -32,10 +33,10 @@ mvn clean package
 Uruchomienie aplikacji:
 
 ```bash
-java -jar target/sprint-bot-dialer-gui-1.0.15-jar-with-dependencies.jar
+java -jar target/sprint-bot-dialer-gui-1.0.16-jar-with-dependencies.jar
 ```
 
-Przy pierwszym uruchomieniu aplikacja korzysta z pliku `config.ini` (adres API oraz opcjonalnie zapamiętane poświadczenia) i zapisuje logi w katalogu `logs/`.
+Ustawienia (adres API, ostatni katalog oraz opcjonalnie zapamiętane poświadczenia z hasłem zaszyfrowanym AES-256-GCM) zapisywane są w systemowych preferencjach użytkownika (`java.util.prefs.Preferences` — na Windows w Rejestrze, na Linuxie w `~/.java/.userPrefs`, na macOS w `NSUserDefaults`), a logi w katalogu `logs/`. Jeśli w katalogu aplikacji istnieje stary plik `config.ini`, zostanie jednorazowo zmigrowany przy pierwszym uruchomieniu.
 
 ## Tworzenie instalatora `.exe` na Windows
 
@@ -57,4 +58,4 @@ Gotowy instalator zostanie zapisany w katalogu `target\installer\`.
 Repozytorium zawiera workflow [windows-installer.yml](.github/workflows/windows-installer.yml):
 
 - Uruchomienie ręczne (**Actions → Build Windows Installer → Run workflow**) generuje plik `.exe` jako artefakt do pobrania.
-- Wypchnięcie taga w formacie `v*` (np. `v1.0.15`) automatycznie buduje instalator i dołącza go do GitHub Release.
+- Wypchnięcie taga w formacie `v*` (np. `v1.0.16`) automatycznie buduje instalator i dołącza go do GitHub Release.

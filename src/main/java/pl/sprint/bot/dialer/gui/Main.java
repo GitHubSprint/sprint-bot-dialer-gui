@@ -15,12 +15,14 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Properties;
 import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.border.LineBorder;
@@ -60,7 +62,24 @@ import pl.sprint.bot.dialer.model.UploadFileResponse;
  */
 public class Main extends javax.swing.JFrame {
 
-    private final String VERSION = "1.0.15";
+    private static final String VERSION = loadVersion();
+
+    private static String loadVersion() {
+        try (InputStream is = Main.class.getResourceAsStream("/version.properties")) {
+            if (is != null) {
+                Properties props = new Properties();
+                props.load(is);
+                String version = props.getProperty("app.version");
+                if (version != null && !version.isBlank() && !version.contains("${")) {
+                    return version.trim();
+                }
+            }
+        } catch (Exception ex) {
+            logger.warn("Could not read version.properties", ex);
+        }
+        String manifestVersion = Main.class.getPackage().getImplementationVersion();
+        return (manifestVersion != null && !manifestVersion.isBlank()) ? manifestVersion : "dev";
+    }
     
     private final Color defaultButtonColor;
     private final Color defaultButtonForeground;
