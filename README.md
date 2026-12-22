@@ -6,8 +6,7 @@ Desktopowa aplikacja kliencka (Java Swing + FlatLaf Dark) do zarządzania kampan
 
 Gotowy instalator `.exe` (zawiera wbudowane środowisko Java):
 
-- **Najnowsza wersja (`v1.0.16`)**: [GitHub Releases](https://github.com/GitHubSprint/sprint-bot-dialer-gui/releases/latest) ([`v1.0.16`](https://github.com/GitHubSprint/sprint-bot-dialer-gui/releases/tag/v1.0.16))
-- Poprzednia wersja w repozytorium: [`install/SprintBot Dialer-1.0.15.exe`](install/SprintBot%20Dialer-1.0.15.exe)
+- **Najnowsza wersja (`v1.0.17`)**: [GitHub Releases](https://github.com/GitHubSprint/sprint-bot-dialer-gui/releases/latest) ([`v1.0.17`](https://github.com/GitHubSprint/sprint-bot-dialer-gui/releases/tag/v1.0.17))
 
 ## Funkcjonalności
 
