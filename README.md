@@ -32,7 +32,7 @@ mvn clean package
 Uruchomienie aplikacji:
 
 ```bash
-java -jar target/sprint-bot-dialer-gui-1.0.16-jar-with-dependencies.jar
+java -jar target/dialer.jar
 ```
 
 Ustawienia (adres API, ostatni katalog oraz opcjonalnie zapamiętane poświadczenia z hasłem zaszyfrowanym AES-256-GCM) zapisywane są w systemowych preferencjach użytkownika (`java.util.prefs.Preferences` — na Windows w Rejestrze, na Linuxie w `~/.java/.userPrefs`, na macOS w `NSUserDefaults`), a logi w katalogu `logs/`. Jeśli w katalogu aplikacji istnieje stary plik `config.ini`, zostanie jednorazowo zmigrowany przy pierwszym uruchomieniu.
@@ -57,4 +57,4 @@ Gotowy instalator zostanie zapisany w katalogu `target\installer\`.
 Repozytorium zawiera workflow [windows-installer.yml](.github/workflows/windows-installer.yml):
 
 - Uruchomienie ręczne (**Actions → Build Windows Installer → Run workflow**) generuje plik `.exe` jako artefakt do pobrania.
-- Wypchnięcie taga w formacie `v*` (np. `v1.0.16`) automatycznie buduje instalator i dołącza go do GitHub Release.
+- Wypchnięcie taga w formacie `v*` (np. `v1.0.18`) automatycznie buduje instalator i dołącza go do GitHub Release.
