@@ -451,7 +451,7 @@ public class SprintBotApiClient {
         URL url=new URL(endpoint);
         HttpsURLConnection con = (HttpsURLConnection) url.openConnection();
         con.setRequestMethod(method);
-        con.setRequestProperty("Content-Type", "application/json; utf-8");
+        con.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
         con.setRequestProperty("Authorization", "Bearer " + Config.token);
         con.setRequestProperty("Accept", accept);
         con.setDoOutput(true);

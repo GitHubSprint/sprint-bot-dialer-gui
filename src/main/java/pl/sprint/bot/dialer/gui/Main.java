@@ -1632,28 +1632,45 @@ public class Main extends javax.swing.JFrame {
         f.setFileSelectionMode(JFileChooser.FILES_ONLY);
 
         f.setFileFilter(new FileNameExtensionFilter("CSV FILES", "csv"));
+        f.setAcceptAllFileFilterUsed(false);
 
-        f.showOpenDialog(this);
+        int dialogResult = f.showOpenDialog(this);
+        if (dialogResult != JFileChooser.APPROVE_OPTION || f.getSelectedFile() == null) {
+            return;
+        }
 
-        if(f.getSelectedFile() ==null) {
+        File selectedFile = f.getSelectedFile();
+        String rawFileName = selectedFile.getName();
+        if (!rawFileName.toLowerCase().endsWith(".csv")) {
+            msgBoxOption("Please select a valid .csv file.", "Warning", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         try {
             CsvFile csvFile = new CsvFile();
 
-            String body = Base64Coder.encoder(f.getSelectedFile().toPath().toString());
+            String body = Base64Coder.encoder(selectedFile.toPath().toString());
+            if (body == null) {
+                msgBoxOption("Failed to read file: " + rawFileName, "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
 
-            String fileName = f.getSelectedFile().getName();
-            
-            csvFile.setFileName(Tools.unaccent(fileName));
+            String sanitizedName = Tools.unaccent(rawFileName);
+            if (sanitizedName.toLowerCase().endsWith(".csv")) {
+                sanitizedName = sanitizedName.substring(0, sanitizedName.length() - 4) + ".csv";
+            }
+
+            csvFile.setFileName(sanitizedName);
             csvFile.setBody(body);
 
+            logger.info("Uploading CSV file: original='{}', sanitized='{}', size={} bytes",
+                    rawFileName, sanitizedName, selectedFile.length());
             UploadFileResponse result = apiClient.uploadCsvFile(csvFile);
 
-            if(!result.isUploaded())
-            {
-                msgBoxOption("File is not uploaded! " + result.getError(), "Warning", JOptionPane.WARNING_MESSAGE);
+            if (result == null || !result.isUploaded()) {
+                String errorMsg = result != null ? result.getError() : "Empty server response";
+                logger.warn("CSV upload rejected: file='{}', error='{}'", sanitizedName, errorMsg);
+                msgBoxOption("File is not uploaded! " + errorMsg, "Warning", JOptionPane.WARNING_MESSAGE);
             }
 
         } catch (Exception ex) {
@@ -1663,7 +1680,7 @@ public class Main extends javax.swing.JFrame {
 
         setSelectedCampaignForRecords(selectedCampaignIdx);
 
-        Config.lastDirecotry = Tools.checkEndOfFolder(f.getSelectedFile().getParent());
+        Config.lastDirecotry = Tools.checkEndOfFolder(selectedFile.getParent());
         Config.saveConfigFile();
     }//GEN-LAST:event_jButtonUploadActionPerformed
 
